@@ -4,9 +4,11 @@
     python scripts/run_baselines.py --pipelines P1 P2 --limit 5      # smoke test first
     python scripts/run_baselines.py --pipelines P1 P2 [P3] [--no-reranker]
     python scripts/run_baselines.py --source chartqa --pipelines P1 P2
+    python scripts/run_baselines.py --pipelines P1 --runs R2 R3 --tag v2   # Dec 8 reruns
 
-Writes results/runs/<P>_<R1|R2|R3>[_norerank]_<source>.jsonl (resumable), then
-results/r2_correct.json and results/baselines/table1_<source>.md.
+Writes results/runs/<P>_<R1|R2|R3>[_norerank]_<source>[_<tag>].jsonl (resumable), then
+results/r2_correct.json (key <P> or <P>_<tag>) and results/baselines/table1_<source>[_<tag>].md.
+--tag keeps new runs next to the Nov 15 files instead of resuming (= skipping) them.
 """
 import _bootstrap  # noqa: F401
 import argparse
@@ -30,13 +32,14 @@ def main():
     ap.add_argument("--source", default="finqa", choices=["finqa", "chartqa"])
     ap.add_argument("--no-reranker", action="store_true")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--tag", default="", help="suffix for new run files and r2_correct keys, e.g. v2 or pdf")
     args = ap.parse_args()
 
     cfg = get_config()
     sys_ = get_system()
     qids = sorted(q for q, e in sys_.examples.items() if e.source == args.source)[: args.limit]
     rr = not args.no_reranker
-    suffix = ("" if rr else "_norerank") + f"_{args.source}"
+    suffix = ("" if rr else "_norerank") + f"_{args.source}" + (f"_{args.tag}" if args.tag else "")
     table_rows, r2_correct = [], {}
     kw = {"n_resamples": cfg["metrics"]["bootstrap_resamples"], "seed": cfg["seed"]}
 
@@ -60,7 +63,9 @@ def main():
     if r2_correct:
         p = resolve(cfg["paths"]["r2_correct"])
         old = json.loads(p.read_text()) if p.exists() else {}
-        old.update({f"{k}" if args.source == "finqa" else f"{k}_{args.source}": v for k, v in r2_correct.items()})
+        tag = f"_{args.tag}" if args.tag else ""
+        old.update({(f"{k}" if args.source == "finqa" else f"{k}_{args.source}") + tag: v
+                    for k, v in r2_correct.items()})
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(old, indent=1))
         print(f"wrote {p}  ->  send to Persons 2 and 4")

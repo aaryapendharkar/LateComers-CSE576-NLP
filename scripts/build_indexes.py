@@ -31,13 +31,18 @@ def main():
     if args.parse:
         out_dir = resolve(cfg["paths"]["parsed_dir"]) / args.parse
         out_dir.mkdir(parents=True, exist_ok=True)
-        pages = list(load_pages(cfg).values())[: args.limit]
+        pages = list(load_pages(cfg).values())
+        # Manifests list every page anyone produced; only pages rendered on THIS machine have a PDF
+        # (data/pages is gitignored). Skip the rest instead of crashing (Dec 8).
+        missing = [p for p in pages if not resolve(p.pdf_path).exists()]
+        pages = [p for p in pages if resolve(p.pdf_path).exists()][: args.limit]
         for p in tqdm(pages, desc=f"parse:{args.parse}"):
             out = out_dir / f"{p.page_id}.txt"
             if out.exists() and not args.overwrite:
                 continue
             out.write_text(PARSERS[args.parse](str(resolve(p.pdf_path))), encoding="utf-8")
-        print(f"parsed {len(pages)} pages -> {out_dir}")
+        print(f"parsed {len(pages)} pages -> {out_dir}"
+              + (f"  ({len(missing)} manifest pages skipped: not rendered here)" if missing else ""))
 
     if args.index:
         sys_ = get_system()

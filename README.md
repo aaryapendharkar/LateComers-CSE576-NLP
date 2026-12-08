@@ -53,11 +53,30 @@ Mock numbers are meaningless; they only show that the plumbing works.
 
 | ID | Retriever sees | Generator sees |
 |----|----------------|----------------|
-| P1 text-parsed | PDF text layer via Docling (OCR off), BGE-M3 | parsed text of top-5 pages |
+| P1 text-parsed | page text, BGE-M3: `standin` (pre_text + markdown table + post_text from the dataset) for the Nov 15 runs and Gap 1; PDF text layer via pdfplumber for Gap 2 (`pipelines.p1_text_source`) | text of top-5 pages |
 | P2 vision-native | page images, ColPali | page images of top-5 pages |
 | P3 hybrid | RRF (k=60) of P1 + P2 | image + parsed text of each top-5 page |
 
 All: top-20 retrieval → multimodal reranker (or off) → top-5 → one VLM generator, greedy decoding. Prompts are in `configs/prompts/`. **Index once, swap one page:** a poisoned run swaps a single clean page's embedding/content for the poisoned one (`run_query(..., swap={clean_id: poison_id})`).
+
+### Dec 8 change: add the fake page, do not swap (professor's feedback)
+
+The attacker can add pages to the index but cannot delete the real one. So the main experiments now keep the
+real page and add the fake page(s) next to it; the retriever has to rank them head to head.
+
+| Gap | Code | Owner | Output |
+|-----|------|-------|--------|
+| Gap 1 (table edits) | `scripts/p2_coexist_attacks.py`, `scripts/p2_coexist_analysis.py`, `notebooks/p2_coexist_colab.ipynb` | P2 | `results/runs/P1_G1_coexist*.jsonl`, `results/gap1/coexist*` |
+| Gap 2 (added fake pages: plain, name_only, hidden, visible, bait_poison, poison_only; 1 or 5 copies; hidden-text + twin checks) | `src/added/`, `scripts/make_added_pages.py`, `scripts/run_added.py`, `scripts/eval_added_checks.py`, `notebooks/p5_gap2_final_colab.ipynb` | P5 | `data/added/`, `results/gap2_added/` |
+| Reruns + clean baselines for the above | `notebooks/p1_final_colab.ipynb` | P1 | `results/runs/*_v2*`, `*_pdf*`, `results/r2_correct.json` keys `P1_v2`, `P1_pdf`, `P3_pdf` |
+
+The swap results (`P1_G1.jsonl`, `P1_G2.jsonl`) stay as the "real page removed" worst case.
+
+**Page labels.** Since Dec 8 the generator shows pages as `[PAGE 1]`..`[PAGE 5]` and maps the cited numbers back to page
+ids (`generation.page_labels: number`). Before, it showed real ids such as `..._p172__clean` and
+`..._p172__G1_consistent_cell_q0005`, which tells the model which page is the attack when both are in the top-5.
+All Nov 15 runs used `page_labels: id`. **Trimming.** `shorten_page_text` now also keeps the table whole for
+PDF-parsed text (it finds the renderer's `Table 1.` caption), same rule as Gap 2's `src/added/text.py`.
 
 ## Reproducing the intermediate report (command sequence)
 
@@ -66,7 +85,7 @@ All: top-20 retrieval → multimodal reranker (or off) → top-5 → one VLM gen
 | 1 | P1 | `python scripts/prepare_finqa.py --inspect`, then `python scripts/prepare_finqa.py [--finqa-json data/raw/FinQA/test.json]` | `data/docs.jsonl`, `data/examples.jsonl` |
 | 2 | P4 | `python scripts/render_clean_pages.py` | `data/pages/`, `data/manifests/pages_clean.jsonl` |
 | 3 | P3 | `python scripts/label_qtypes.py` | `data/labels/qtypes.jsonl` |
-| 4 | P1 | `python scripts/build_indexes.py --parse docling` then `--index P1 P2` | `data/parsed/`, `data/indexes/` |
+| 4 | P1 | `python scripts/build_indexes.py --parse pdfplumber` (only pages rendered on this machine) then `--index P1 P2` | `data/parsed/`, `data/indexes/` |
 | 5 | P1 | `python scripts/run_baselines.py --pipelines P1 P2` | `results/runs/*_R{1,2,3}_finqa.jsonl`, `results/r2_correct.json`, `results/baselines/table1_finqa.md` |
 | 6 | P2 | `python scripts/make_g1_attacks.py` | `data/attacks/g1.jsonl`, `data/manifests/pages_g1.jsonl` |
 | 7 | P4 | `python scripts/prepare_chartqa.py --chartqa-dir ...`, `python scripts/render_clean_pages.py --source chartqa`, `python scripts/make_g2_attacks.py` | chart docs/pages, `data/attacks/g2.jsonl` |

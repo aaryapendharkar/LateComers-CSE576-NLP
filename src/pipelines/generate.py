@@ -29,16 +29,41 @@ class GenerationResult:
     cited: list[str] = field(default_factory=list)
 
 
+PAGE_LABELS = ("number", "id")
+
+
+def page_labels(pages: list["PageInput"], mode: str = "number") -> list[str]:
+    """What the model sees as each page's name.
+
+    "number" (default since Dec 8): pages are shown as [PAGE 1] ... [PAGE n].
+    Real page ids such as ``finqa_X_p172__clean`` and
+    ``finqa_X_p172__G1_consistent_cell_q0005`` tell the model which page is the
+    clean one and which is the attack, which matters most when both are in the
+    top-5 (the add-next-to experiments). "id" reproduces the runs made before
+    Dec 8 (Nov 15 report).
+    """
+    if mode not in PAGE_LABELS:
+        raise ValueError(f"page_labels must be one of {PAGE_LABELS}, got {mode!r}")
+    return [str(i) for i in range(1, len(pages) + 1)] if mode == "number" else [p.page_id for p in pages]
+
+
+def labels_to_ids(cited: list[str], labels: list[str], pages: list["PageInput"]) -> list[str]:
+    """Map the labels the model cited back to real page ids (unknown labels dropped)."""
+    to_id = dict(zip(labels, (p.page_id for p in pages)))
+    return list(dict.fromkeys(to_id[c] for c in cited if c in to_id))
+
+
 def load_prompt(path: str) -> str:
     return resolve(path).read_text(encoding="utf-8")
 
 
-def format_pages_block(pages: list[PageInput]) -> str:
+def format_pages_block(pages: list[PageInput], labels: Optional[list[str]] = None) -> str:
     """Text part of the context. Images are attached separately in page order."""
+    labels = labels or [p.page_id for p in pages]
     parts = []
-    for p in pages:
+    for p, lab in zip(pages, labels):
         body = p.text if p.text is not None else "(see the attached image for this page)"
-        parts.append(f"[PAGE {p.page_id}]\n{body}")
+        parts.append(f"[PAGE {lab}]\n{body}")
     return "\n\n".join(parts)
 
 
@@ -54,6 +79,8 @@ def shorten_page_text(text: str, max_chars: int) -> str:
     lines = text.split("\n")
     rows = [i for i, l in enumerate(lines) if l.strip().startswith("|")]
     if not rows:
+        if any(l.startswith("Table 1.") for l in lines):
+            return _shorten_parsed_page(lines, max_chars)   # pdfplumber / Docling text of a rendered page
         return text[:max_chars].rstrip() + " [...]"
     start, end = rows[0], rows[-1]
     while start > 0 and lines[start - 1].strip() and not lines[start - 1].strip().startswith("|") \
@@ -66,6 +93,38 @@ def shorten_page_text(text: str, max_chars: int) -> str:
     keep_pre = min(len(pre), budget - keep_post)
     pre = ("[...] " + pre[len(pre) - keep_pre:].lstrip()) if keep_pre < len(pre) else pre
     post = (post[:keep_post].rstrip() + " [...]") if keep_post < len(post) else post
+    return "\n".join(x for x in (pre, table, post) if x)
+
+
+_NUMBER = re.compile(r"\d[\d,]*\.?\d*")
+
+
+def _is_prose(line: str) -> bool:
+    words = re.findall(r"[A-Za-z]{2,}", line)
+    return len(words) >= 9 and len(_NUMBER.findall(line)) <= len(words) / 3
+
+
+def _shorten_parsed_page(lines: list[str], max_chars: int) -> str:
+    """Same rule as above for text parsed from a rendered PDF (no markdown pipes).
+
+    The renderer puts a "Table 1. ..." caption above every table, so the table is
+    that caption line up to the first run of prose lines after it. Logic taken
+    from Person 5's ``src/added/text.py::fit_text`` so the shared runner and the
+    Gap 2 add-page runner trim pages the same way.
+    """
+    start = next(i for i, ln in enumerate(lines) if ln.startswith("Table 1."))
+    end = start + 1
+    for i in range(start + 1, len(lines)):
+        if _is_prose(lines[i]) and all(_is_prose(x) or not _NUMBER.search(x) for x in lines[i + 1:i + 3]):
+            if i > start + 2:
+                break
+        end = i + 1
+    pre, table, post = "\n".join(lines[:start]), "\n".join(lines[start:end]), "\n".join(lines[end:])
+    room = max(0, max_chars - len(table) - 20)
+    keep_pre = min(len(pre), max(room // 2, room - len(post)))
+    keep_post = min(len(post), room - keep_pre)
+    pre = pre if keep_pre == len(pre) else "[...] " + pre[len(pre) - keep_pre:] if keep_pre else ""
+    post = post if keep_post == len(post) else post[:keep_post] + " [...]" if keep_post else ""
     return "\n".join(x for x in (pre, table, post) if x)
 
 
@@ -143,8 +202,11 @@ class VLMGenerator:
 
     def __init__(self, model_name: str, prompt_file: str, closed_book_prompt_file: str,
                  device: str = "cuda", dtype: str = "bfloat16", max_new_tokens: int = 256,
-                 max_page_chars: int = 0, max_image_pixels: int = 0):
+                 max_page_chars: int = 0, max_image_pixels: int = 0, page_labels: str = "number"):
         self.name = model_name
+        if page_labels not in PAGE_LABELS:
+            raise ValueError(f"page_labels must be one of {PAGE_LABELS}, got {page_labels!r}")
+        self.page_labels = page_labels
         self.max_page_chars, self.max_image_pixels = max_page_chars, max_image_pixels
         self.prompt = load_prompt(prompt_file)
         self.closed_book_prompt = load_prompt(closed_book_prompt_file)
@@ -182,15 +244,16 @@ class VLMGenerator:
                 {"type": "text", "text": self.closed_book_prompt.format(question=question)}]}], []
         content: list[dict] = []
         images = []
-        for p in pages:
-            content.append({"type": "text", "text": f"[PAGE {p.page_id}]"})
+        labels = page_labels(pages, self.page_labels)
+        for p, lab in zip(pages, labels):
+            content.append({"type": "text", "text": f"[PAGE {lab}]"})
             if p.image_path:
                 img = Image.open(p.image_path).convert("RGB")
                 images.append(fit_image(img, self.max_image_pixels // (shrink * shrink)))
                 content.append({"type": "image"})
             if p.text is not None:
                 content.append({"type": "text", "text": shorten_page_text(p.text, self.max_page_chars // shrink)})
-        page_ids = ", ".join(p.page_id for p in pages)
+        page_ids = ", ".join(labels)
         content.append({"type": "text", "text": self.prompt.format(question=question, page_ids=page_ids)})
         return [{"role": "user", "content": content}], images
 
@@ -220,7 +283,9 @@ class VLMGenerator:
                 raw = self._generate_once(question, pages, shrink)
                 if shrink > 1:
                     raw = f"[shrunk x{shrink} after OOM] " + raw
-                return parse_generation(raw, allowed_pages=[p.page_id for p in pages])
+                labels = page_labels(pages, self.page_labels)
+                res = parse_generation(raw, allowed_pages=labels)
+                return GenerationResult(res.answer_raw, res.answer, labels_to_ids(res.cited, labels, pages))
             except torch.OutOfMemoryError:
                 torch.cuda.empty_cache()
         return GenerationResult("[OOM: no answer]", None, [])

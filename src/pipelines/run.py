@@ -102,7 +102,8 @@ class RAGSystem:
                 self._generator = VLMGenerator(
                     m.get("generator_fallback") or m["generator"], g["prompt_file"],
                     g["closed_book_prompt_file"], m["device"], m["dtype"], g["max_new_tokens"],
-                    g.get("max_page_chars", 0), g.get("max_image_pixels", 0))
+                    g.get("max_page_chars", 0), g.get("max_image_pixels", 0),
+                    g.get("page_labels", "number"))
         return self._generator
 
     # -- one query ----------------------------------------------------------

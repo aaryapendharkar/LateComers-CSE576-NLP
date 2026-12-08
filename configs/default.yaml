@@ -72,6 +72,8 @@ generation:
   max_page_chars: 4000                     # per page (median page ~3,900); tables are never cut, only surrounding prose
   max_image_pixels: 600000                 # page images downscaled to fit GPU memory (~600 visual tokens)
   do_sample: false                         # greedy decoding
+  page_labels: number                      # Dec 8: model sees [PAGE 1..5], not page ids (ids leak "__clean" vs the
+                                           # attack name). "id" = how the Nov 15 runs were made.
 
 metrics:
   rel_tol: 0.01
