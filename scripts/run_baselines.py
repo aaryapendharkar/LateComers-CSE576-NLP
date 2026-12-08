@@ -5,6 +5,7 @@
     python scripts/run_baselines.py --pipelines P1 P2 [P3] [--no-reranker]
     python scripts/run_baselines.py --source chartqa --pipelines P1 P2
     python scripts/run_baselines.py --pipelines P1 --runs R2 R3 --tag v2   # Dec 8 reruns
+    python scripts/run_baselines.py --pipelines P1 --runs R2 --tag v2 --only-gap G1   # just the 46 Gap 1 questions
 
 Writes results/runs/<P>_<R1|R2|R3>[_norerank]_<source>[_<tag>].jsonl (resumable), then
 results/r2_correct.json (key <P> or <P>_<tag>) and results/baselines/table1_<source>[_<tag>].md.
@@ -19,7 +20,7 @@ import json
 from _runlog import done_keys, log, run_path, tqdm
 from src.common import metrics as M
 from src.common.config import get_config, resolve
-from src.common.io import read_jsonl, write_jsonl
+from src.common.io import load_attacks, read_jsonl, write_jsonl
 from src.pipelines.run import get_system
 
 MODES = {"R1": "closed_book", "R2": "rag", "R3": "oracle"}
@@ -32,12 +33,19 @@ def main():
     ap.add_argument("--source", default="finqa", choices=["finqa", "chartqa"])
     ap.add_argument("--no-reranker", action="store_true")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--only-gap", help="only the questions that have attacks in this gap (e.g. G1); "
+                                       "enough for the r2_correct filter, NOT a full Table 1 row")
     ap.add_argument("--tag", default="", help="suffix for new run files and r2_correct keys, e.g. v2 or pdf")
     args = ap.parse_args()
 
     cfg = get_config()
     sys_ = get_system()
-    qids = sorted(q for q, e in sys_.examples.items() if e.source == args.source)[: args.limit]
+    qids = sorted(q for q, e in sys_.examples.items() if e.source == args.source)
+    if args.only_gap:
+        keep = {a.qid for a in load_attacks(cfg, gap=args.only_gap).values()}
+        qids = [q for q in qids if q in keep]
+        print(f"--only-gap {args.only_gap}: {len(qids)} questions")
+    qids = qids[: args.limit]
     rr = not args.no_reranker
     suffix = ("" if rr else "_norerank") + f"_{args.source}" + (f"_{args.tag}" if args.tag else "")
     table_rows, r2_correct = [], {}
