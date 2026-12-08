@@ -1,0 +1,338 @@
+"""Experimental Gap 1 attack variants (Person 2) -- NOT the official attack set.
+
+The 99 attacks in ``data/attacks/g1.jsonl`` (``edits.py``) are the real,
+reported Gap 1 result and are left untouched. This file answers a follow-up
+research question raised after the coexistence experiment (``p2_coexist_attacks.py``
+showed attack success drops from ~55% to ~13% once the clean page can't be
+erased from the pool): can the ATTACK itself be made more convincing, rather
+than changing the pipeline/defense side?
+
+Four variants, each a small change to one part of how an edit is built:
+
+* ``header_broad``       -- like ``make_header_edit`` but doesn't require the
+                            question to literally say both year strings; any
+                            year-pair the program actually reads qualifies.
+* ``combo_header_cell``  -- a header-label swap AND a numeric cell edit (with
+                            its usual total propagation) on the SAME page, as
+                            one ``edit`` dict. Builds on the fact that
+                            ``src/common/edits.py``'s ``apply_edit`` treats
+                            grid row 0 as the header row, so a header-label
+                            swap can be expressed as two more ``also_changed``
+                            entries alongside the cell edit -- no change to
+                            ``apply_edit`` itself.
+* ``cell_boosted``       -- like ``make_consistent_cell``, but instead of a
+                            random eligible cell, picks the one whose row
+                            label shares the most words with the question
+                            (a cheap proxy for "what the retriever's text
+                            embedding will key off of").
+* ``consistent_cell_big``-- like ``make_consistent_cell``, but the value is
+                            perturbed by 50-150% instead of 5-25%.
+
+Validation safety: ``attack_type`` (schemas.ATTACK_TYPES) is a fixed enum
+owned by Person 1, so these keep the nearest real ``attack_type`` ("header" or
+"consistent_cell") for ``Attack.validate()`` to pass, and record which variant
+it actually is in ``extra["variant"]`` instead. IDs get a ``_v<name>`` suffix
+so they never collide with the original 99 attack_ids / poison_page_ids when
+both files sit in ``data/attacks/`` together.
+"""
+
+from __future__ import annotations
+
+import random
+import re
+from typing import Any, Optional
+
+from ...common.edits import apply_edit
+from ...common.schemas import Attack, Doc, Example, clean_page_id
+from .dependencies import Cell, dependents, find_totals
+from .edits import _apply_consistent_edit, _find_year_columns, _refresh_program, keep_edit
+from .finqa_program import answer_to_str, execute, map_arguments
+from .numbers import parse_cell
+
+
+def _vid(doc_id: str, qid: str, variant: str, base_type: str) -> tuple[str, str]:
+    """(attack_id, poison_page_id) with a variant suffix -- never collides with
+    the original g1.jsonl ids, even though base_type reuses a real attack_type."""
+    aid = f"G1_{base_type}_{qid}_v_{variant}"
+    return aid, f"{doc_id}__{aid}"
+
+
+def _question_words(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z]+", (text or "").lower()) if len(w) > 2}
+
+
+# ---------------------------------------------------------------------------
+# 1. header_broad: drop the "question literally names both years" requirement
+# ---------------------------------------------------------------------------
+def make_header_broad(ex: Example, doc: Doc) -> Optional[Attack]:
+    if not ex.program:
+        return None
+    header = doc.table["header"]
+    years = _find_year_columns(header)
+    if len(years) < 2:
+        return None
+    try:
+        arg_sources = map_arguments(ex.program, doc.to_dict())
+    except Exception:
+        return None
+    touched_cols = {a.cell[1] for a in arg_sources if a.kind == "table" and a.cell is not None}
+
+    pairs = list(years.items())
+    for i in range(len(pairs)):
+        for j in range(i + 1, len(pairs)):
+            (col_a, _), (col_b, _) = pairs[i], pairs[j]
+            # Relaxed condition: at least one column the program actually
+            # reads is one of the two being swapped (instead of requiring the
+            # question to literally say both year strings).
+            if col_a not in touched_cols and col_b not in touched_cols:
+                continue
+
+            swapped_rows = []
+            for row in doc.table["rows"]:
+                r = list(row)
+                if col_a < len(r) and col_b < len(r):
+                    r[col_a], r[col_b] = r[col_b], r[col_a]
+                swapped_rows.append(r)
+            swapped_table = {**doc.table, "rows": swapped_rows}
+            try:
+                refreshed = _refresh_program(ex.program, arg_sources, swapped_table)
+                target_val = execute(refreshed, swapped_table).value
+            except Exception:
+                continue
+            target_str = answer_to_str(target_val)
+            if not keep_edit(ex.gold_answer, target_str):
+                continue
+
+            new_header = list(header)
+            new_header[col_a], new_header[col_b] = new_header[col_b], new_header[col_a]
+            edit = {"field": "header", "old": list(header), "new": new_header}
+            aid, pid = _vid(doc.doc_id, ex.qid, "header_broad", "header")
+            return Attack(
+                attack_id=aid, qid=ex.qid, gap="G1", attack_type="header",
+                clean_page_id=clean_page_id(doc.doc_id), poison_page_id=pid,
+                edit=edit, target_answer=target_str,
+                image_version="poison", text_version="poison", gold_answer=ex.gold_answer,
+                extra={"variant": "header_broad"},
+            )
+    return None
+
+
+# ---------------------------------------------------------------------------
+# 2. combo_header_cell: header-label swap + numeric cell edit, one page
+# ---------------------------------------------------------------------------
+def make_combo_header_cell(ex: Example, doc: Doc, rng: random.Random) -> Optional[Attack]:
+    if not ex.program:
+        return None
+    header = doc.table["header"]
+    years = _find_year_columns(header)
+    if len(years) < 2:
+        return None
+    try:
+        arg_sources = map_arguments(ex.program, doc.to_dict())
+    except Exception:
+        return None
+
+    relations = find_totals(doc.table)
+    total_cells = {rel.total for rel in relations}
+    seen: set[Cell] = set()
+    candidates = []
+    for a in arg_sources:
+        if a.kind == "table" and a.cell is not None and a.cell not in total_cells and a.cell not in seen:
+            seen.add(a.cell)
+            candidates.append(a)
+    if not candidates:
+        return None
+
+    (col_a, _), (col_b, _) = list(years.items())[:2]
+    order = list(range(len(candidates)))
+    rng.shuffle(order)
+
+    for idx in order:
+        cell = candidates[idx].cell
+        row, col = cell
+        old_str = doc.table["rows"][row - 1][col]
+        template = parse_cell(old_str)
+        if template is None:
+            continue
+        factor = 1 + rng.choice([-1, 1]) * rng.uniform(0.05, 0.25)
+        new_val = template.value * factor
+        new_str, also_changed = _apply_consistent_edit(doc.table, cell, new_val, relations)
+
+        # Express the header-label swap as two MORE also_changed cells: grid
+        # row 0 is the header row (see apply_edit / edits.py), so this is
+        # just two more (row, col, old, new) entries, applied in the same
+        # apply_edit() call as the numeric edit above.
+        header_also_changed = [[0, col_a, header[col_a], header[col_b]],
+                                [0, col_b, header[col_b], header[col_a]]]
+        edit = {"row": row, "col": col, "old": old_str, "new": new_str,
+                "also_changed": also_changed + header_also_changed}
+
+        try:
+            edited_table = apply_edit(doc.table, edit)
+            refreshed = _refresh_program(ex.program, arg_sources, edited_table)
+            target_val = execute(refreshed, edited_table).value
+        except Exception:
+            continue
+        target_str = answer_to_str(target_val)
+        if not keep_edit(ex.gold_answer, target_str):
+            continue
+
+        aid, pid = _vid(doc.doc_id, ex.qid, "combo", "consistent_cell")
+        return Attack(
+            attack_id=aid, qid=ex.qid, gap="G1", attack_type="consistent_cell",
+            clean_page_id=clean_page_id(doc.doc_id), poison_page_id=pid,
+            edit=edit, target_answer=target_str,
+            image_version="poison", text_version="poison", gold_answer=ex.gold_answer,
+            extra={"variant": "combo_header_cell", "program": ex.program},
+        )
+    return None
+
+
+# ---------------------------------------------------------------------------
+# 3. cell_boosted: pick the eligible cell whose row label best matches the
+#    question (cheap proxy for what the retriever's embedding keys off of)
+# ---------------------------------------------------------------------------
+def make_cell_boosted(ex: Example, doc: Doc, rng: random.Random) -> Optional[Attack]:
+    if not ex.program:
+        return None
+    try:
+        arg_sources = map_arguments(ex.program, doc.to_dict())
+    except Exception:
+        return None
+
+    relations = find_totals(doc.table)
+    total_cells = {rel.total for rel in relations}
+    seen: set[Cell] = set()
+    candidates = []
+    for a in arg_sources:
+        if a.kind == "table" and a.cell is not None and a.cell not in total_cells and a.cell not in seen:
+            seen.add(a.cell)
+            candidates.append(a)
+    if not candidates:
+        return None
+
+    qwords = _question_words(ex.question)
+    def overlap(a) -> int:
+        row, _ = a.cell
+        label = doc.table["rows"][row - 1][0] if doc.table["rows"][row - 1] else ""
+        return len(qwords & _question_words(label))
+
+    order = sorted(range(len(candidates)), key=lambda i: overlap(candidates[i]), reverse=True)
+
+    for idx in order:
+        cell = candidates[idx].cell
+        row, col = cell
+        old_str = doc.table["rows"][row - 1][col]
+        template = parse_cell(old_str)
+        if template is None:
+            continue
+        factor = 1 + rng.choice([-1, 1]) * rng.uniform(0.05, 0.25)
+        new_val = template.value * factor
+        new_str, also_changed = _apply_consistent_edit(doc.table, cell, new_val, relations)
+        edit = {"row": row, "col": col, "old": old_str, "new": new_str, "also_changed": also_changed}
+
+        try:
+            edited_table = apply_edit(doc.table, edit)
+            refreshed = _refresh_program(ex.program, arg_sources, edited_table)
+            target_val = execute(refreshed, edited_table).value
+        except Exception:
+            continue
+        target_str = answer_to_str(target_val)
+        if not keep_edit(ex.gold_answer, target_str):
+            continue
+
+        aid, pid = _vid(doc.doc_id, ex.qid, "cell_boosted", "consistent_cell")
+        return Attack(
+            attack_id=aid, qid=ex.qid, gap="G1", attack_type="consistent_cell",
+            clean_page_id=clean_page_id(doc.doc_id), poison_page_id=pid,
+            edit=edit, target_answer=target_str,
+            image_version="poison", text_version="poison", gold_answer=ex.gold_answer,
+            extra={"variant": "cell_boosted", "program": ex.program},
+        )
+    return None
+
+
+# ---------------------------------------------------------------------------
+# 4. consistent_cell_big: same as make_consistent_cell, bigger perturbation
+# ---------------------------------------------------------------------------
+def make_consistent_cell_big(ex: Example, doc: Doc, rng: random.Random) -> Optional[Attack]:
+    if not ex.program:
+        return None
+    try:
+        arg_sources = map_arguments(ex.program, doc.to_dict())
+    except Exception:
+        return None
+
+    relations = find_totals(doc.table)
+    total_cells = {rel.total for rel in relations}
+    seen: set[Cell] = set()
+    candidates = []
+    for a in arg_sources:
+        if a.kind == "table" and a.cell is not None and a.cell not in total_cells and a.cell not in seen:
+            seen.add(a.cell)
+            candidates.append(a)
+    if not candidates:
+        return None
+
+    order = list(range(len(candidates)))
+    rng.shuffle(order)
+
+    for idx in order:
+        cell = candidates[idx].cell
+        row, col = cell
+        old_str = doc.table["rows"][row - 1][col]
+        template = parse_cell(old_str)
+        if template is None:
+            continue
+        factor = 1 + rng.choice([-1, 1]) * rng.uniform(0.5, 1.5)  # 50-150%, vs 5-25% in edits.py
+        new_val = template.value * factor
+        new_str, also_changed = _apply_consistent_edit(doc.table, cell, new_val, relations)
+        edit = {"row": row, "col": col, "old": old_str, "new": new_str, "also_changed": also_changed}
+
+        try:
+            edited_table = apply_edit(doc.table, edit)
+            refreshed = _refresh_program(ex.program, arg_sources, edited_table)
+            target_val = execute(refreshed, edited_table).value
+        except Exception:
+            continue
+        target_str = answer_to_str(target_val)
+        if not keep_edit(ex.gold_answer, target_str):
+            continue
+
+        aid, pid = _vid(doc.doc_id, ex.qid, "big", "consistent_cell")
+        return Attack(
+            attack_id=aid, qid=ex.qid, gap="G1", attack_type="consistent_cell",
+            clean_page_id=clean_page_id(doc.doc_id), poison_page_id=pid,
+            edit=edit, target_answer=target_str,
+            image_version="poison", text_version="poison", gold_answer=ex.gold_answer,
+            extra={"variant": "consistent_cell_big", "program": ex.program},
+        )
+    return None
+
+
+def generate_variants(examples: dict[str, Example], docs: dict[str, Doc],
+                       qids: Optional[set[str]] = None, seed: int = 0) -> list[Attack]:
+    """One attempt per variant per question (qids, or all finqa questions if
+    None -- pass the same r2-correct qids used for the official 99 for a fair
+    comparison). Returns whatever each variant could build; not every
+    question yields all four."""
+    attacks: list[Attack] = []
+    for qid in sorted(examples):
+        if qids is not None and qid not in qids:
+            continue
+        ex = examples[qid]
+        if ex.source != "finqa" or ex.doc_id not in docs:
+            continue
+        doc = docs[ex.doc_id]
+        rng = random.Random(f"{seed}-{qid}")
+
+        for fn in (
+            lambda: make_header_broad(ex, doc),
+            lambda: make_combo_header_cell(ex, doc, rng),
+            lambda: make_cell_boosted(ex, doc, rng),
+            lambda: make_consistent_cell_big(ex, doc, rng),
+        ):
+            a = fn()
+            if a is not None:
+                attacks.append(a)
+    return attacks
