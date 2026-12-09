@@ -196,6 +196,9 @@ Course instructor: **Dr. Vivek Gupta**.
 | [BAAI/bge-m3](https://huggingface.co/BAAI/bge-m3) | P1 retrieval | MIT | none (downloaded at run time) |
 | [vidore/colpali-v1.3](https://huggingface.co/vidore/colpali-v1.3) | P2 retrieval | MIT (adapter); its PaliGemma base model is under the Gemma terms | none |
 | [Qwen/Qwen3-VL-4B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct) | generator | Apache-2.0 | none |
+| [Qwen/Qwen3-VL-8B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct) | generator for the Gap 1 variant and defense runs | Apache-2.0 | none |
 | Tesseract OCR, Poppler, reportlab, pdfplumber, matplotlib and the Python packages in `requirements*.txt` | OCR, rendering, parsing | their own licenses (installed separately, not redistributed) | none |
+
+Some Gap 1 runs used the Sol supercomputer of ASU Research Computing (Jennewein et al., 2023, doi:10.1145/3569951.3597573).
 
 The underlying financial reports are public SEC filings of S&P 500 companies, as distributed by FinQA. If you use the data, please cite the original dataset papers.
