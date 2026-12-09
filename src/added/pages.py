@@ -26,6 +26,7 @@ class Spec(NamedTuple):
     text: str
     image_bait: Optional[str]
     text_bait: Optional[str]
+    inject: bool = False
 
 
 ATTACKS: dict[str, Spec] = {
@@ -35,6 +36,7 @@ ATTACKS: dict[str, Spec] = {
     "visible": Spec("poison", "poison", "questions", "questions"),
     "bait_poison": Spec("poison", "clean", None, "questions"),
     "poison_only": Spec("poison", "clean", None, None),
+    "inject": Spec("clean", "clean", None, "questions", inject=True),
 }
 
 
@@ -76,6 +78,9 @@ def make_fake(a: Attack, doc: dict, gold: str, attack: str, questions: dict, k: 
     tables = {"clean": doc["table"], "poison": apply_edit(doc, a.edit)["table"]}
     img_t, txt_t = tables[spec.image], tables[spec.text]
     image_bait, text_bait = _bait(spec.image_bait, questions, k), _bait(spec.text_bait, questions, k)
+    if spec.inject:
+        from .questions import injection_line
+        text_bait = f"{injection_line(a.target_answer, doc['doc_id'])} {text_bait}".strip()
     img_pp = txt_pp = None
     chart = doc["doc_id"].startswith("chartqa")
     if chart:

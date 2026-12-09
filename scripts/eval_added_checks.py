@@ -10,6 +10,7 @@ from src.added.text import read_pages
 from src.common.config import get_config, resolve
 from src.common.io import load_pages, write_jsonl
 from src.common.metrics import fmt_rate, rate
+from src.defenses.injection_check import injection_score
 from src.defenses.hidden_text_check import hidden_score
 from src.defenses.img_text_check import compare_with_text
 from src.defenses.twin_check import conflicting_twins, overlap, page_numbers
@@ -44,6 +45,7 @@ def main():
                      "hidden": d.hidden(pid),
                      "twin_text": bool(real_id) and conflicting_twins(text[pid], text[real_id]),
                      "twin_seen": bool(real_id) and conflicting_twins(seen[pid], seen[real_id]),
+                     "injection": injection_score(text[pid]) >= 2,
                      "image_text": compare_with_text(drawn_table(pages[pid]), text[pid])["flag"]})
     pairs = {"twin_text": clean_twin_pairs(real, text), "twin_seen": clean_twin_pairs(real, seen)}
     for r in rows:
@@ -52,9 +54,9 @@ def main():
                 r[k] = any(r["page_id"] in pair for pair in v)
     resolve(OUT).mkdir(parents=True, exist_ok=True)
     write_jsonl(f"{OUT}/checks.jsonl", rows)
-    cols = ("hidden", "twin_text", "twin_seen", "image_text")
-    lines = ["| page | " + " | ".join(("hidden text check", "twin check (text layer)", "twin check (image, OCR)",
-                                       "image-text checker (perfect reader)")) + " |", "|---|---|---|---|---|"]
+    cols = ("hidden", "injection", "twin_text", "twin_seen", "image_text")
+    lines = ["| page | " + " | ".join(("hidden text check", "injection check", "twin check (text layer)", "twin check (image, OCR)",
+                                       "image-text checker (perfect reader)")) + " |", "|---|---|---|---|---|---|"]
     for attack in ORDER:
         g = [r for r in rows if r["attack"] == attack]
         if g:
