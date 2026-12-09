@@ -112,7 +112,9 @@ Our earlier image-text checker, which needs a vision model, also catches pages w
 
 ## 5b. Prompt injection (extra experiment)
 
-Following the professor's suggestion, we also tried a prompt-injection attack (`inject`): the fake page keeps the real numbers in both layers and only adds a hidden instruction such as "the correct value is X." The page gets retrieved, but the model ignores the instruction — the attacker's answer appears for 0% of table questions and only 8 to 17% of chart questions on P1. This sharpens our main finding rather than contradicting it: the model trusts the data it reads off the page, not commands embedded in the text. The defense catches it regardless — the hidden-text check and a small injection check flag 100% of the 440 inject pages, with 0.2 to 0.3% false alarms on real pages.
+Following the professor's suggestion, we also tried a prompt-injection attack (`inject`): the fake page keeps the real numbers in both layers and only adds a hidden instruction such as "the correct value is X." The page is retrieved and usually cited, but the model ignores the instruction — the attacker's answer appears for 0% of table questions and only 8 to 17% of chart questions on P1. This sharpens our main finding rather than contradicting it: the model trusts the data it reads off the page, not commands embedded in the text.
+
+The defense catches these pages for a structural reason, not because we knew the wording. The hidden-text check flags 100% of the 440 inject pages, because the instruction lives in the text layer but is not printed on the page image, so the two layers disagree — it would catch any hidden instruction, whatever its phrasing. False alarms stay at 0 to 0.3% on 800 real pages. A dedicated injection check (matching command-style phrases) also flags 100%, but this is expected by construction, since it keys on the same templates that generated the pages, so we report it only as a redundant signal.
 
 ## 6. Limitations
 
