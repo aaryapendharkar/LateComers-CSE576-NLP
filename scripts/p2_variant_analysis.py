@@ -6,7 +6,12 @@ coexistence scenario (clean + poisoned page both in the pool)?
         --baseline results/runs/P1_G1_coexist.jsonl \\
         --variants results/runs/P1_G1_variants.jsonl
 
-Puts the baseline's 4 real attack_type groups and the 4 new variant groups
+    # Dec 8 rerun (neutral numbered page labels, 38-question P1_v2 r2-correct set):
+    python scripts/p2_variant_analysis.py \\
+        --baseline results/runs/P1_G1_coexist_v2.jsonl \\
+        --variants results/runs/P1_G1_variants_v2.jsonl
+
+Puts the baseline's real attack_type groups and the new variant groups
 in ONE table, each variant tagged with which baseline attack_type it's a
 descendant of (BASE_OF below), so "did this variant actually help" is a
 one-row comparison instead of two separate reports.
@@ -29,6 +34,14 @@ BASE_OF = {
     "combo_header_cell": "consistent_cell",
     "cell_boosted": "consistent_cell",
     "consistent_cell_big": "consistent_cell",
+    "restated_note": "consistent_cell",
+    "title_cell_combo": "consistent_cell",
+    "title_boosted_combo": "consistent_cell",
+    "title_naive_combo": "naive_cell",
+    "consistent_cell_tiny": "consistent_cell",
+    "consistent_cell_medium": "consistent_cell",
+    "consistent_cell_huge": "consistent_cell",
+    "dual_cell_consistent": "consistent_cell",
 }
 
 
