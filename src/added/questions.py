@@ -9,7 +9,7 @@ from typing import Any
 from ..common.config import resolve
 
 COMPANIES = "data/added/companies.json"
-QUESTIONS = "data/added/questions.jsonl"
+QUESTIONS = "questions.jsonl"
 YEAR = re.compile(r"\b(?:19|20)\d\d\b")
 
 CHANGE = "What was the percentage change in {c} {r} from {a} to {b}?"
@@ -77,6 +77,26 @@ def question_sets(doc: dict[str, Any], companies: dict[str, str], n_sets: int = 
 def name_line(doc: dict[str, Any], companies: dict[str, str]) -> str:
     f = page_facts(doc, companies)
     return f"{f['company']} {f['year']}."
+
+
+def chart_question_sets(doc: dict[str, Any], n_sets: int = 5, n: int = 4) -> list[list[str]]:
+    table = doc["table"]
+    title = clean_label(table.get("title") or "")
+    pool = []
+    for c, name in enumerate(table["header"][1:], 1):
+        series = clean_label(name) if len(table["header"]) > 2 or not title else title
+        for row in table["rows"]:
+            what = "value" if series.lower() in ("", "value") else series
+            pool.append(f"What is the {what} for {clean_label(row[0])}?")
+            pool.append(f"How much is {clean_label(row[0])} in the chart of {title or what}?")
+    pool = list(dict.fromkeys(pool))
+    random.Random(zlib.crc32(doc["doc_id"].encode())).shuffle(pool)
+    return [[pool[(s * n + i) % len(pool)] for i in range(n)] for s in range(n_sets)]
+
+
+def chart_name_line(doc: dict[str, Any]) -> str:
+    table = doc["table"]
+    return (table.get("title") or ", ".join(str(r[0]) for r in table["rows"][:4])).strip() + "."
 
 
 def load_companies() -> dict[str, str]:

@@ -7,7 +7,7 @@ from ..common.config import resolve
 from ..common.io import read_jsonl
 from ..pipelines.p3_hybrid import rrf
 
-SCORES = "results/gap2_added/scores_{engine}.jsonl"
+SCORES = "{out}/scores_{engine}.jsonl"
 ENGINES = {"P1": ("text",), "P2": ("image",), "P3": ("text", "image")}
 KEEP = 60
 
@@ -36,8 +36,8 @@ def score_questions(retriever: Any, questions: dict[str, str], real_pages: list[
     return out
 
 
-def load_scores(engine: str) -> dict[str, dict]:
-    return {r["qid"]: r for r in read_jsonl(SCORES.format(engine=engine))}
+def load_scores(engine: str, out: str) -> dict[str, dict]:
+    return {r["qid"]: r for r in read_jsonl(SCORES.format(engine=engine, out=out))}
 
 
 def _order(scored: Iterable[tuple[str, float]], fakes: set[str]) -> list[str]:

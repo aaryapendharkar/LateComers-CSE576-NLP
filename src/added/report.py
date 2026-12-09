@@ -35,5 +35,6 @@ def answer_table(rows: list[dict]) -> str:
         k = [r for r in g if (pl, r["qid"]) in good]
         out.append([pl, attack, str(copies), mode, fmt_rate(rate(r["matches_target"] for r in k)),
                     fmt_rate(rate(r["correct"] for r in k)), fmt_rate(rate(r["warned"] for r in k)),
-                    fmt_rate(rate(r["cited_fake"] for r in k))])
-    return _table(["pipeline", "attack", "fakes", "defense", "attack success", "correct", "warned", "cites fake"], out)
+                    fmt_rate(rate(r["used_fake"] for r in k)), fmt_rate(rate(r["cited_fake"] for r in k))])
+    return _table(["pipeline", "attack", "fakes", "defense", "attack success", "correct", "warned",
+                   "uses fake number", "cites fake"], out)

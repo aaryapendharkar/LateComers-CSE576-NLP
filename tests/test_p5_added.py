@@ -3,9 +3,11 @@ import json
 import pytest
 
 from src.added.answers import Answerer
+from src.added.calculation import calculate, get_calculation, numbers_used, uses_any
 from src.added.defense import Defense
 from src.added.pages import ATTACKS, make_fake
-from src.added.questions import load_companies, name_line, question_sets
+from src.added.questions import (chart_name_line, chart_question_sets, load_companies, name_line,
+                                 question_sets)
 from src.added.ranking import rank_pages, rank_stats, score_questions
 from src.added.text import fit_text
 from src.common.io import load_attacks, load_docs, load_examples
@@ -138,3 +140,21 @@ def test_twins_without_hidden_text_give_a_warning():
     out = make_runner(FAKE).run("q", "loans?", "214.8", "r", records(0.95), "P1", "plain",
                                 [{"page_id": "f", "target_answer": "250.4"}], "both")
     assert out["warned"] and out["answer"] is None and not out["matches_target"]
+
+
+def test_calculation_is_done_by_python():
+    raw = '{"calculation": "$214.8 / 450.1 × 100%", "cited_pages": ["1"]}'
+    assert calculate(get_calculation(raw)) == pytest.approx(47.7227, abs=1e-3)
+    assert numbers_used(raw) == {214.8, 450.1, 100.0}
+    assert uses_any(numbers_used(raw), ["214.8"]) and not uses_any(numbers_used(raw), ["250.4"])
+    assert calculate("__import__('os')") is None and calculate("1 / 0") is None
+
+
+def test_chart_fake_has_the_bait_only_in_the_text(tmp_path):
+    a = next(a for a in load_attacks(gap="G2").values() if a.attack_type == "propagate_chart")
+    doc = load_docs(sources=("chartqa",))[doc_id_of_page(a.clean_page_id)].to_dict()
+    q = {"name": chart_name_line(doc), "sets": chart_question_sets(doc)}
+    f = make_fake(a, doc, "1", "bait_poison", q, 0, str(tmp_path))
+    layers = json.loads((tmp_path / f"{f['page_id']}.table.json").read_text())
+    assert a.edit["new"] in json.dumps(layers["image_table"]) and layers["text_table"]["rows"] == doc["table"]["rows"]
+    assert q["sets"][0][0][:30] in " ".join((tmp_path / f"{f['page_id']}.txt").read_text().split())
