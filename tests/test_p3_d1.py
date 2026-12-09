@@ -8,7 +8,7 @@ import pytest
 from src.defenses.d1_input import DetectorInputError, page_from_markdown, page_from_record
 from src.defenses.reconcile import CHECKS_PASSED, CONTRADICTION, UNCHECKABLE, D1Config, diagnose, reconcile
 
-FIXTURES = json.loads((Path(__file__).parent / "fixtures/synthetic/d1_cases.json").read_text())
+FIXTURES = json.loads((Path(__file__).parent / "fixtures/synthetic/d1_cases.json").read_text(encoding="utf-8"))
 CASES = {c["case_id"]: c for c in FIXTURES["cases"]}
 
 
