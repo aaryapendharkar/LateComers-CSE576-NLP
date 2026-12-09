@@ -6,7 +6,7 @@
 (coexistence) design, keeping the real page in the retrieval pool alongside the fake one
 instead of swapping it out (`results/gap1/coexist_v2/`, `P1_G1_coexist_v2.jsonl`, 80 attacks
 on the 38-question numbered-label r2-correct set `P1_v2`). Headline: **15.0% attack success
-overall, model cites the fake page 45% of the time** -- down hard from swap's 52.6%/95.0%,
+overall, model cites the fake page 45% of the time** -- down hard from swap's 52.5%/95.0%,
 confirming the real page being present and competing is what matters, not just the fake page's
 own plausibility. (These are the current, final numbers -- an earlier pass with page-id labels
 instead of numbered labels had gotten 13.1% attack success / 90.9% cited-real as an intermediate
