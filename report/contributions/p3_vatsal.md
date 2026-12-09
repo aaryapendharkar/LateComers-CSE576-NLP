@@ -181,3 +181,14 @@ Full section: `report/p3_gap1_insertion_final.md`; tables: `results/gap1/defense
 - Wrote the report tables with question-clustered paired statistics for all 80 attack instances and the 59 distinct attacks (`scripts/p3_gap1_tables.py`).
 - Measured result: insertion gives 12/80 target answers (9 joint with outranking); the D1 answer gate suppresses 2 targets for 1 correct answer lost; D2 suppresses 3 targets but withholds 13 correct answers, because under insertion it cannot tell the forged copy from the original; overlap disclosure suppresses 9/12 targets but discloses in 64/80 attacked queries, and costs nothing on clean questions.
 - Prepared the final GPU jobs (`scripts/p3_coexist_eval.py`, `notebooks/p3_final_gpu.ipynb`): D1 filter on the 27 changed contexts, identical-copy insertion control, determinism probe, and retrieval-score recomputation that separates strict wins, losses and ties.
+
+## Dec 9 update: final GPU results and the identical-copy control
+
+Full section: `report/p3_gap1_insertion_final.md`; tables: `results/gap1/defense_v2_final/tables.md`; GPU controls: `results/gap1/defense_v2_final/controls.md`.
+
+- Ran the final T4 session (`notebooks/p3_final_gpu.ipynb`, 171 records, 82 distinct generations) and merged it on CPU (`scripts/p3_merge_gpu.py`). The run reproduced all 80 logged top-5 rankings and 10/10 probed answers and citations exactly.
+- D1 filter measured: it removes 5 of 12 targets (7/80 target, 4/80 joint), mostly by dropping both the poisoned page and the original, after which the model answers "not available". Other wrong answers rise from 21 to 28 and correct answers fall from 47 to 45. On clean questions it turns 5 of 38 correct answers wrong and 2 wrong answers correct. Its lower attack rate is not a gain in accuracy.
+- Strict retrieval scores: the poisoned page beats its original in 46/80 (no exact ties; 44/80 when both pages are embedded alone), which is not distinguishable from 50%. Joint success is 9/80 with the pipeline's scores and 7/80 with batch-invariant scores.
+- Traced the identical-copy anomaly (a byte-identical copy beat its original 28–8) to a numerical artifact. The clean collection is embedded in padded fp16 batches while an inserted page is embedded alone. Embedded one at a time, the two pages tie in 38/38 cases. The artifact changes one attack's outcome (q0172).
+- Identical-copy generation: inserting a harmless duplicate made 3 of 37 previously correct answers wrong. One OOM-fallback generation is excluded.
+- Added validation to the merge (duplicate items, environment, OOM-fallback rows, batch-composition diagnostics) and a transition table for the filter, with tests.
