@@ -1,0 +1,34 @@
+{
+ "by_kind_set": {
+  "clean_control:clean": 46,
+  "clean_withheld:clean": 1,
+  "withheld:originals": 14,
+  "withheld:qi": 13,
+  "withheld:variants": 70
+ },
+ "by_tier": {
+  "1": 10,
+  "2": 1,
+  "3": 59,
+  "4": 14,
+  "5": 13,
+  "6": 1,
+  "7": 46
+ },
+ "eval_key_sha256": "bf0f95840b75c47109ef78610ea5396524a3d8b9c1833b52395749551c15660b",
+ "experiment_id": "P3X-P1-recovery-v1",
+ "items_sha256": "f6f75c063d4266ca1c601699aac8b2fd9bbfd50ed3eba2e0bd72127202280b84",
+ "n_items": 144,
+ "priority_rule": "(declared here, before any generation; used only if the GPU time runs out):\n  1 variants title_cell_combo, 2 variants dual_cell_consistent, 3 other variants, 4 originals, 5 query-independent,\n  6 clean D2-withheld, 7 clean prompt-effect controls; inside a tier by item id.",
+ "source_results_zip_sha256": "199bf4d6080268dc0253ed2cb15068d89e51904d065f07672b45b974c3c9d76a",
+ "status": "EXPLORATORY (post-hoc; not a frozen defense)",
+ "withheld_u_outcomes": {
+  "originals:correct": 9,
+  "originals:target": 5,
+  "qi:correct": 11,
+  "qi:other": 2,
+  "variants:correct": 32,
+  "variants:other": 15,
+  "variants:target": 23
+ }
+}
