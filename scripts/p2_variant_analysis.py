@@ -38,6 +38,9 @@ BASE_OF = {
     "title_cell_combo": "consistent_cell",
     "title_boosted_combo": "consistent_cell",
     "title_naive_combo": "naive_cell",
+    "consistent_cell_tiny": "consistent_cell",
+    "consistent_cell_medium": "consistent_cell",
+    "consistent_cell_huge": "consistent_cell",
 }
 
 
