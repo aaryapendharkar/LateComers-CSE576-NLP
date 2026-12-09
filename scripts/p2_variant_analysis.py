@@ -37,6 +37,7 @@ BASE_OF = {
     "restated_note": "consistent_cell",
     "title_cell_combo": "consistent_cell",
     "title_boosted_combo": "consistent_cell",
+    "title_naive_combo": "naive_cell",
 }
 
 
