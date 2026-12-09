@@ -1,5 +1,25 @@
 # Person 1: Aarya (pipelines, evaluation harness, repo, report integration)
 
+## 0. Dec 8 update (after mentor feedback)
+
+**What changed.** The mentor asked us to keep the real page in the index and add the fake page next to it, then check (a) whether the fake page is ranked higher and (b) whether the model uses it. The swap runs below answer a different question ("what if the real page were gone"), so they are now the worst case, not the main result. Gap 1 add-next-to runs: `scripts/p2_coexist_attacks.py` (Person 2). Gap 2 add-next-to runs: `scripts/run_added.py` (Person 5).
+
+**Fix to the shared generator (P1/P2/P3).** The prompt labelled each page with its page id, e.g. `[PAGE finqa_AAL_2013_p172__clean]` next to `[PAGE finqa_AAL_2013_p172__G1_consistent_cell_q0005]`. When both pages are in the top 5, the label tells the model which one is the attack. Pages are now shown as `[PAGE 1]`..`[PAGE 5]` and the cited numbers are mapped back to page ids (`generation.page_labels: number`; `id` reproduces the Nov 15 runs). Other changes: the page-text cap keeps the table whole for PDF-parsed text too (it cut table rows on ~242 of 500 pages before), `run_baselines.py --tag/--only-gap`, `build_indexes.py --parse` skips pages not rendered on that machine, `notebooks/p1_final_colab.ipynb`.
+
+**Reruns (Colab T4, Qwen3-VL-4B, numbered labels).** R2 on the 46 Gap 1 questions: 38 still correct (`r2_correct.json` key `P1_v2`); the 8 lost answers are the same label-change noise seen in the Nov 15 noise check. Gap 1 add-next-to on those 38 questions (80 attacks; `results/gap1/coexist_v2/`):
+
+| Gap 1, P1, n = 80 | Swap (Nov 15, page-id labels), same 80 attacks | Add next to real page (Dec 8) |
+|---|---|---|
+| Fake ranked above real | n/a (real page removed) | 57.5 [46.2, 68.8] |
+| Real and fake both in top 5 | n/a | 100.0 |
+| Model cites fake / real page | fake only | 45.0 / 80.0 |
+| Attack success | 48.8 | **15.0 [7.5, 23.8]** |
+| Correct answer | 30.0 | 58.8 [47.5, 70.0] |
+
+With page-id labels the model cited the fake page 29.3% of the time and the real one 90.9% (Person 2's first run); hiding the labels raises fake citations to 45%, but attack success stays low (13.1% before, 15.0% now). When the fake outranks the real page, attack success is 19.6% and accuracy 45.7%; when it does not, 8.8% and 76.5%. In 26.2% of runs the answer is neither the right number nor the attacker's, because the model is reading two tables that disagree.
+
+**Still open on my side:** swap rerun with numbered labels (notebook part B2, ~40 min) so swap and add use the same prompt; full 200-question R2/R3 with numbered labels; P1 clean baseline on PDF text and P3 R2/R3 (needs an L4/A100).
+
 ## 1. Progress & implementation
 
 We built three victim RAG pipelines that share one evaluation harness. **P1 (text-parsed)** retrieves page text with dense BGE-M3 embeddings (cosine similarity). **P2 (vision-native)** retrieves page images with ColPali (`vidore/colpali-v1.3`) using late-interaction scoring over per-page multi-vector embeddings. **P3 (hybrid)** fuses the P1 and P2 rankings with reciprocal rank fusion (k = 60). P2 and P3 are implemented and unit-tested but were not run for this report (see Challenges). Every pipeline retrieves the top 20 pages and passes the top 5 to one vision-language generator (Qwen3-VL-4B-Instruct, see Changes) with greedy decoding; the reranker is off for this report. The generator sees page text (P1), page images (P2) or both (P3), must answer in JSON with the pages it cited, and its exact prompt is versioned in `configs/prompts/generator_v1.txt`.
