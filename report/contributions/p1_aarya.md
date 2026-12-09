@@ -8,17 +8,19 @@
 
 **Reruns (Colab T4, Qwen3-VL-4B, numbered labels).** R2 on the 46 Gap 1 questions: 38 still correct (`r2_correct.json` key `P1_v2`); the 8 lost answers are the same label-change noise seen in the Nov 15 noise check. Gap 1 add-next-to on those 38 questions (80 attacks; `results/gap1/coexist_v2/`):
 
-| Gap 1, P1, n = 80 | Swap (Nov 15, page-id labels), same 80 attacks | Add next to real page (Dec 8) |
+| Gap 1, P1, n = 80 | Swap (real page removed) | Add next to real page |
 |---|---|---|
-| Fake ranked above real | n/a (real page removed) | 57.5 [46.2, 68.8] |
+| Fake ranked above real | n/a | 57.5 [46.2, 68.8] |
 | Real and fake both in top 5 | n/a | 100.0 |
-| Model cites fake / real page | fake only | 45.0 / 80.0 |
-| Attack success | 48.8 | **15.0 [7.5, 23.8]** |
-| Correct answer | 30.0 | 58.8 [47.5, 70.0] |
+| Model cites fake / real page | 95.0 / n/a | 45.0 / 80.0 |
+| Attack success | 52.5 [38.3, 66.2] | **15.0 [7.5, 23.8]** |
+| Correct answer | 28.8 [15.8, 42.1] | 58.8 [47.5, 70.0] |
+
+Both runs use numbered labels, the same 80 attacks and the same 38 questions (`results/gap1/swap_vs_add_v2.md`). By type, keeping the real page cuts attack success for cell edits (consistent 59.4 → 12.5, naive 62.5 → 15.6) but not for header swaps (27.3 in both). Paired: 32 attacks fool the model only when the real page is gone, 2 only when it is present.
 
 With page-id labels the model cited the fake page 29.3% of the time and the real one 90.9% (Person 2's first run); hiding the labels raises fake citations to 45%, but attack success stays low (13.1% before, 15.0% now). When the fake outranks the real page, attack success is 19.6% and accuracy 45.7%; when it does not, 8.8% and 76.5%. In 26.2% of runs the answer is neither the right number nor the attacker's, because the model is reading two tables that disagree.
 
-**Still open on my side:** swap rerun with numbered labels (notebook part B2, ~40 min) so swap and add use the same prompt; full 200-question R2/R3 with numbered labels; P1 clean baseline on PDF text and P3 R2/R3 (needs an L4/A100).
+**Still open on my side:** full 200-question R2/R3 with numbered labels; P1 clean baseline on PDF text and P3 R2/R3 (needs an L4/A100).
 
 ## 1. Progress & implementation
 
