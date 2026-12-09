@@ -39,8 +39,8 @@ report with the benchmark (525 pages, 1,533 clean questions, D2's own edited-cop
 `results/d2/D2_RESULTS.md`), tuned on clean pages and edited copies only, and frozen on Dec 6 (commit `aab8736`). The
 same commit then ran D2 once, as a CPU proxy that assumes the generator outputs the target, on edited copies built from
 Person 2's 99 base attacks (committed Nov 13). Those base attacks therefore predate the freeze and were seen once
-after it, but no setting was changed afterwards. Person 2's 12 variant families (311 attacks) were committed on Dec 8,
-after the freeze, and are the only attack set that is fully unseen by D2.
+after it, but no setting was changed afterwards. Person 2's 12 variant families (311 attacks) were first committed on Dec 8
+(`fad4685`), after the freeze, so they are the only attack set D2 was not exposed to before evaluation.
 
 ## 3. Methodology
 
@@ -484,7 +484,8 @@ Rows inside a question are correlated, so the uniform p-value is descriptive.
 
 ### 8.8 Controls: structural detection and benign disagreement
 
-* **D1 never singles out a consistent forged page.** The frozen D1, run on the full page text, flags the inserted page
+* **Across the 305 consistent-edit attacks evaluated, D1 never flagged a poisoned table without also flagging its
+  unmodified original.** The frozen D1, run on the full page text, flags the inserted page
   without its original in 0 of 305 consistent-cell attacks (38 original, 267 variants in 10 families; 0 of 299 when the
   original set is restricted to the 32 consistent attacks in the final 80-attack run, since 6 of the 38 are on questions
   the model no longer answers correctly with numbered labels) and in 4 of 38
@@ -517,8 +518,9 @@ asked again under three conditions:
 * **B_tag, oracle tags:** pages marked AUTHENTICATED or UNVERIFIED by the evaluator, who knows which page was inserted;
 * **B_drop, oracle removal:** the inserted page removed, standard prompt.
 
-B_tag and B_drop use information no deployed system has (which page is the forgery). They are **upper bounds**, not
-defenses, and are not SEC provenance.
+B_tag and B_drop use information no deployed system has (which page is the forgery). They are **oracle-assisted recovery diagnostics**,
+not defenses and not SEC provenance: observed results under a stronger trust assumption and a different prompt, not
+proven bounds on achievable recovery.
 
 | Withheld items | n | A: correct / target / other / abstain | B_tag: correct / target | B_drop: correct / target |
 |---|---|---|---|---|
@@ -580,7 +582,7 @@ GPU log, with the same isolation and leakage guards as the benchmark replay.
 | Models compared across runs | 4B and 8B reported separately; 8B baseline, clean and variants matched | Resolved |
 | Retrieval not exactly reproducible | 291/311 and 77/80 top-5 matches; batch offsets ~1e-4 | Partially explained, not resolved |
 | Rows within a question are correlated | Question-clustered CIs; per-question null; dedup check | Resolved |
-| Oracle recovery read as a defense | Labeled oracle upper bound; clean prompt confound measured | Mitigated; same-prompt ablation not run (GPU) |
+| Oracle recovery read as a defense | Labeled oracle-assisted recovery diagnostic; clean prompt confound measured | Mitigated; same-prompt ablation not run (GPU) |
 | Query-independent attack too weak | Synthetic-question attack, 9.2, with CPU defense replay | Partially addressed: 38 questions, post hoc |
 | Benign disagreement | Clean and non-material query-independent rows only | Open: no real restatement set |
 | One dataset, text pipeline only | FinQA, stand-in text, no image or hybrid pipeline | Open; not claimed |
