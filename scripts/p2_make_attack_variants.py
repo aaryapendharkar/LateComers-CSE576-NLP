@@ -3,7 +3,7 @@
 
 Follow-up to the coexistence experiment (p2_coexist_attacks.py): once the
 clean page can't be erased from the pool, attack success rate drops from
-~55% (swap) to ~13% (coexist). This generates six variants of the same
+~55% (swap) to ~13% (coexist). This generates seven variants of the same
 attack-design levers (src/attacks/tables/variants.py) to see which one, if
 any, claws some of that back -- WITHOUT touching data/attacks/g1.jsonl, the
 real reported 99, or any file another teammate owns.
