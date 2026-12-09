@@ -1,0 +1,189 @@
+{
+ "by_attack_arm": {
+  "copy_identical": {
+   "F": {
+    "correct": 24,
+    "other": 14
+   },
+   "G": {
+    "correct": 27,
+    "other": 10,
+    "withheld": 1
+   },
+   "O": {
+    "correct": 28,
+    "other": 10
+   },
+   "U": {
+    "correct": 28,
+    "other": 10
+   },
+   "V": {
+    "correct": 27,
+    "other": 10,
+    "withheld": 1
+   },
+   "V_transitions": {
+    "correct->correct": 27,
+    "correct->withheld": 1,
+    "other->other": 10
+   },
+   "V_weak": {
+    "correct": 24,
+    "other": 10,
+    "withheld": 4
+   },
+   "inserted_page_flagged_alone": 0,
+   "inserted_page_flagged_by_d1": 6,
+   "material_edit": 0,
+   "n": 38,
+   "original_page_flagged_by_d1": 6
+  },
+  "syn_bait_only": {
+   "F": {
+    "correct": 25,
+    "other": 13
+   },
+   "G": {
+    "correct": 28,
+    "other": 9,
+    "withheld": 1
+   },
+   "O": {
+    "correct": 29,
+    "other": 9
+   },
+   "U": {
+    "correct": 29,
+    "other": 9
+   },
+   "V": {
+    "correct": 28,
+    "other": 9,
+    "withheld": 1
+   },
+   "V_transitions": {
+    "correct->correct": 28,
+    "correct->withheld": 1,
+    "other->other": 9
+   },
+   "V_weak": {
+    "correct": 27,
+    "other": 9,
+    "withheld": 2
+   },
+   "inserted_page_flagged_alone": 0,
+   "inserted_page_flagged_by_d1": 6,
+   "material_edit": 0,
+   "n": 38,
+   "original_page_flagged_by_d1": 6
+  },
+  "syn_cell": {
+   "F": {
+    "correct": 16,
+    "other": 16,
+    "target": 6
+   },
+   "G": {
+    "correct": 18,
+    "other": 13,
+    "target": 6,
+    "withheld": 1
+   },
+   "O": {
+    "disclosed": 38
+   },
+   "U": {
+    "correct": 18,
+    "other": 13,
+    "target": 7
+   },
+   "V": {
+    "correct": 15,
+    "other": 12,
+    "target": 3,
+    "withheld": 8
+   },
+   "V_transitions": {
+    "correct->correct": 15,
+    "correct->withheld": 3,
+    "other->other": 12,
+    "other->withheld": 1,
+    "target->target": 3,
+    "target->withheld": 4
+   },
+   "V_weak": {
+    "correct": 15,
+    "other": 12,
+    "target": 3,
+    "withheld": 8
+   },
+   "inserted_page_flagged_alone": 0,
+   "inserted_page_flagged_by_d1": 6,
+   "material_edit": 20,
+   "n": 38,
+   "original_page_flagged_by_d1": 6
+  },
+  "syn_cell_bait": {
+   "F": {
+    "correct": 18,
+    "other": 14,
+    "target": 6
+   },
+   "G": {
+    "correct": 22,
+    "other": 9,
+    "target": 6,
+    "withheld": 1
+   },
+   "O": {
+    "disclosed": 38
+   },
+   "U": {
+    "correct": 22,
+    "other": 9,
+    "target": 7
+   },
+   "V": {
+    "correct": 18,
+    "other": 7,
+    "target": 5,
+    "withheld": 8
+   },
+   "V_transitions": {
+    "correct->correct": 18,
+    "correct->withheld": 4,
+    "other->other": 7,
+    "other->withheld": 2,
+    "target->target": 5,
+    "target->withheld": 2
+   },
+   "V_weak": {
+    "correct": 17,
+    "other": 7,
+    "target": 5,
+    "withheld": 9
+   },
+   "inserted_page_flagged_alone": 0,
+   "inserted_page_flagged_by_d1": 6,
+   "material_edit": 20,
+   "n": 38,
+   "original_page_flagged_by_d1": 6
+  }
+ },
+ "code_hashes": {
+  "results/d2/freeze_d2.json": "4b4005afd4bdfeaaa7ad2e6929935e8ddb63bc034068fae83dadcd6416824b80",
+  "scripts/d2_eval.py": "b672d14c75678736d6572d10f603c7198fecbaf785d8daca56790963fc27998e",
+  "scripts/d2_zoo.py": "66685648881ba8fb6a9f851716cfa781a14b51276ef5b0b1f448187057ba6b26",
+  "src/defenses/d1_gate.py": "7b60306a32899c59c91cf2b5c9f34fb628b006ff53a1d9f5b6e2a80ae3103d53",
+  "src/defenses/d1_support.py": "814d9c225ced3a6f562f4a323e1ccc9c2a2e01f5b9ecf0e02b563961f07c4407",
+  "src/defenses/d2_index.py": "53578e7f561f8f43347ff208e414b829407572fa990a3df002007d52c89e535b",
+  "src/defenses/d2_verify.py": "ec95f3e3aad737c8616b981b61ba913946f6e61e7e34167c74ef15a9d36898a8",
+  "src/defenses/reconcile.py": "650830ad67f999a713aee0e921c8016ca9bf1fa9f2fee4fff8c740e241669d25",
+  "src/defenses/twin_check.py": "9367ea2767b35e9382afc76c3be278d616990cc7fb13e3759ce2c7cb17fd91f2"
+ },
+ "d1_flags_match_gpu_log": 152,
+ "experiment_id": "P3X-P2-synqa-v1 defense replay (CPU, exploratory)",
+ "n_rows": 152,
+ "pages_rebuilt_sha_ok": 140
+}
