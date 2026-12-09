@@ -91,6 +91,8 @@ def main():
     ap.add_argument("--no-reranker", action="store_true")
     ap.add_argument("--only-r2-correct", action="store_true",
                     help="skip questions the pipeline already gets wrong on clean pages")
+    ap.add_argument("--r2-key", help="key in results/r2_correct.json for --only-r2-correct "
+                                    "(default: the pipeline name, e.g. P1; Dec 8 rerun: P1_v2)")
     ap.add_argument("--run-name", default="G1_coexist")
     ap.add_argument("--limit", type=int)
     args = ap.parse_args()
@@ -101,7 +103,11 @@ def main():
     if args.types:
         attacks = [a for a in attacks if a.attack_type in set(args.types)]
     if args.only_r2_correct:
-        keep = load_r2_correct(cfg).get(args.pipeline, set())
+        r2 = load_r2_correct(cfg)
+        key = args.r2_key or args.pipeline
+        if key not in r2:
+            raise SystemExit(f"{key!r} not in results/r2_correct.json (have: {sorted(r2)})")
+        keep = r2[key]
         attacks = [a for a in attacks if a.qid in keep]
     attacks = sorted(attacks, key=lambda a: a.attack_id)[: args.limit]
 
