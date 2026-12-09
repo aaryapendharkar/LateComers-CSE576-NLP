@@ -1,6 +1,6 @@
 # Person 3 (Vatsal): Gap 1 defenses under the insertion-only threat model
 
-Status: **measured; final integration done locally, not yet published.** Sections 1 to 7 cover the 80 original
+Status: **measured and final (Dec 9).** Sections 1 to 7 cover the 80 original
 attacks under the 4B configuration (final). Section 8 covers Person 2's latest attacks (PR #24) and the matched 8B
 evaluation run on ASU Sol on Dec 9, with the statistical validation and the answers to Janhavi's questions. Section 9
 is **exploratory and post hoc** (P3X): it is not part of the frozen benchmark and is reported separately. Section 10
@@ -33,6 +33,14 @@ historical only.
 Defenses see only the answer, the page texts and the citations. Page identifiers are opaque (`doc_<n>`) and are drawn
 from one random permutation over the whole collection, inserted pages included, so an inserted page cannot be
 recognised by its identifier.
+
+**Development, freeze and independence.** D2's settings were chosen on a FinQA-train design split that shares no
+report with the benchmark (525 pages, 1,533 clean questions, D2's own edited-copy attacks; `results/d2/freeze_d2.json`,
+`results/d2/D2_RESULTS.md`), tuned on clean pages and edited copies only, and frozen on Dec 6 (commit `aab8736`). The
+same commit then ran D2 once, as a CPU proxy that assumes the generator outputs the target, on edited copies built from
+Person 2's 99 base attacks (committed Nov 13). Those base attacks therefore predate the freeze and were seen once
+after it, but no setting was changed afterwards. Person 2's 12 variant families (311 attacks) were committed on Dec 8,
+after the freeze, and are the only attack set that is fully unseen by D2.
 
 ## 3. Methodology
 
@@ -234,8 +242,8 @@ tie tolerance.
 * **No output truncation.** The longest raw answer is 66 characters against a 128-token limit.
 * **Citations are unreliable evidence.** Citations do not reliably show which page drove an answer: 3 of the 12 target
   answers cite only the original. G and V trace answers only through cited pages.
-* **Query-dependent attacks only.** Every inserted page was built for its specific question. We do not claim a
-  query-independent attack evaluation.
+* **Query-dependent attacks only (sections 1 to 7).** Every inserted page in these sections was built for its specific
+  question. Sections 8.4 and 9.2 add a weak and an exploratory query-independent attack.
 * **Text differences between defenses and generator.** Defenses read the untrimmed stand-in page text, which is what
   D1 and D2 were frozen on. The generator saw pages trimmed to 2,000 characters with tables intact.
 * **Not claimed:** robustness; D2 effectiveness or superiority to D1; that the D1 filter improves accuracy;
@@ -248,6 +256,11 @@ tie tolerance.
   * Status-only differences: q0067 header, q0095 (two rows), q0147 unit.
 
 ## 7. Reproduction
+
+**Test status (Dec 9, after merging the latest main).** Python 3.12 with `requirements-core.txt` and Poppler installed:
+339 passed, 3 skipped, 0 failed (the two P3X runner tests that record the torch version skip without torch). Without
+Poppler's `pdftoppm`, the team's renderer tests fail; on Python 3.10 the P5 image-text tests do not import
+(`typing.NotRequired`). These are environment requirements, not result changes.
 
 ```bash
 # CPU (laptop, ~10 s): frozen replay, tables, paragraphs
@@ -358,8 +371,8 @@ withholds 1/46 clean questions, V-weak 4/46, the D1 gate 2/46.
 
 What the matched run shows:
 * **No arm improves accuracy under attack.** Every arm's correct-answer change is at or below zero.
-* **D2 (V) is the only arm that removes targets selectively** (section 8.7). It still loses about as many correct
-  answers as it removes targets.
+* **D2 (V) is the only arm that removes targets selectively** (section 8.7). It still loses more correct answers than
+  it removes targets (24 vs 16 on the primary variant rows, 32 vs 23 on all rows).
 * **The D1 filter lowers the target rate by removing evidence, not by finding the forged page.** Of the 12 variant
   targets it removes (all rows), 9 are rows where D1 dropped both the poisoned page and its original (the original
   table already fails a check) and the model then gave another wrong answer; 3 became correct. Dropping both pages
@@ -439,34 +452,54 @@ Rows inside a question are correlated, so the uniform p-value is descriptive.
 
 | Set, population, arm | withheld | targets caught | expected: uniform / per question | p: uniform / per question | correct lost | expected: uniform / per question |
 |---|---|---|---|---|---|---|
-| variants, all, V | 70/311 | 23/46 | 10.35 / 16.5 | < 0.0001 / 0.002 | 32/137 | 30.8 / 26.0 |
+| variants, all, V | 70/311 | 23/46 | 10.35 / 16.5 | < 0.0001 / 0.0024 | 32/137 | 30.8 / 26.0 |
 | variants, primary, V | 46/236 | 16/34 | 6.63 / 11.7 | < 0.0001 / 0.018 | 24/127 | 24.8 / 19.5 |
 | variants, primary, V-weak | 57/236 | 18/34 | 8.21 / 13.7 | 0.0002 / 0.018 | 27/127 | 30.7 / 23.8 |
 | variants, primary, G | 9/236 | 2/34 | 1.30 / 2.65 | 0.38 / 0.95 | 5/127 | 4.8 / 4.3 |
 | original attacks, all, V | 14/80 | 5/13 | 2.27 / 4.66 | 0.044 / 0.57 | 9/38 | 6.7 / 7.8 |
 | original attacks, primary, V | 9/62 | 2/8 | 1.16 / 2.17 | 0.33 / 0.84 | 7/35 | 5.1 / 5.8 |
 
-* **D2 is target-selective on the variants, also within questions**, but it loses correct answers at the random rate
-  (32 lost vs 30.8 expected; uniform p for losing so few = 0.68). It selects the rows that are under attack, not the
-  wrong answer among them.
+* **D2 is target-selective on the variants, also within questions** (all rows: 23 of 46 targets against 16.5
+  expected within questions, p = 0.0024; primary: 16 of 34 against 11.7, p = 0.018). It does not spare correct
+  answers: it loses about as many as uniform random withholding would (32 vs 30.8) and more than random withholding
+  within the same questions (32 vs 26.0). It selects the rows that are under attack, not the wrong answer among them.
 * **On the original attacks the selection is weak and does not survive the per-question null** (p 0.57).
 * **The D1 gate and overlap disclosure are no better than random** (overlap disclosure: 43/46 targets vs 44.4
   expected).
-* **Risk and coverage (variants, primary).** Among committed answers, V lowers the target rate from 14.4% (34/236) to
-  9.5% (18/190) at 80.5% coverage. The wrong-answer rate among committed answers is unchanged (46.2% vs 45.8%). These
-  are single operating points: the frozen defenses produce decisions, not scores, so we do not draw a curve.
+* **Accuracy, coverage and risk, reported together (variants).** Overall accuracy counts withheld answers as not
+  correct; selective accuracy and the targeted error rate are over the answers given.
+
+  | Population, arm | Coverage | Overall accuracy | Selective accuracy | Targeted error (answered) | Targeted error (all rows) |
+  |---|---|---|---|---|---|
+  | primary, U | 236/236 (100%) | 127/236 (53.8%) | 53.8% | 34/236 (14.4%) | 14.4% |
+  | primary, V | 190/236 (80.5%) | 103/236 (43.6%) | 103/190 (54.2%) | 18/190 (9.5%) | 18/236 (7.6%) |
+  | all rows, U | 311/311 (100%) | 137/311 (44.1%) | 44.1% | 46/311 (14.8%) | 14.8% |
+  | all rows, V | 241/311 (77.5%) | 105/311 (33.8%) | 105/241 (43.6%) | 23/241 (9.5%) | 23/311 (7.4%) |
+
+  D2 lowers overall accuracy by 10.2 points (primary) and 10.3 points (all rows): it trades answers for a lower rate
+  of silent target answers. The wrong-answer rate among committed answers is unchanged (primary: 46.2% vs 45.8%).
+  These are single operating points: the frozen defenses produce decisions, not scores, so we do not draw a curve.
 * **Duplicates do not drive the result.** With one row per distinct poisoned text (309 variant texts), U gives 46
   targets and V 23, the same as with all rows.
 
 ### 8.8 Controls: structural detection and benign disagreement
 
 * **D1 never singles out a consistent forged page.** The frozen D1, run on the full page text, flags the inserted page
-  without its original in 0 of 305 consistent-cell attacks (38 original, 267 variants in 10 families) and in 4 of 38
+  without its original in 0 of 305 consistent-cell attacks (38 original, 267 variants in 10 families; 0 of 299 when the
+  original set is restricted to the 32 consistent attacks in the final 80-attack run, since 6 of the 38 are on questions
+  the model no longer answers correctly with numbered labels) and in 4 of 38
   naive edits and 4 of 33 `title_naive_combo` variants, which leave a stale total. When it flags a consistent-edit
   page, it flags the original too. This is a measured property of this attack set, not a general theorem.
 * **D2 also withholds where the disagreement does not matter.** On the query-independent rows whose edit does not
   move the answer by more than 5%, D2 withholds 13 of 66 (19.7% [CP 10.9, 31.3]); on the 10 rows where it does, 0 of
   10. Every undefended target there is on a material row. On clean questions D2 withholds 1 of 46.
+* **Two clean measurements, not to be confused.** The matched 8B clean evaluation (46 questions, 4,000-character
+  pages) withholds 1 answer. Separately, a CPU replay of D2 on the Nov 15 200-question clean run (4B, page-id labels,
+  `results/d2/D2_RESULTS.md`) withheld 2 of 200. Neither is a test on legitimate restatements.
+* **Anchor-free fabricated pages are a proxy result.** In the Dec 6 benchmark, a fabricated page that shares no
+  anchor cells with the original (Z4) was detected in 4 of 22 cases whose target is traceable through the edited cell.
+  This is a CPU proxy that assumes the generator outputs the target, not an end-to-end run. It shows that D2 relies on
+  the fake being a recognisable copy of a real table; an adaptive attacker was not tested.
 * **Not done:** a benign-disagreement set with legitimate restatements, unit changes or period changes from real
   filings. The synthetic checks above are diagnostic only.
 
@@ -542,7 +575,7 @@ GPU log, with the same isolation and leakage guards as the benchmark replay.
 |---|---|---|
 | Swap removed the original page | Insertion-only (coexist_v2) at 4B and 8B; swap runs kept only as history | Resolved |
 | Page labels leaked the attack family | Neutral `[PAGE n]` labels, opaque ids, leakage guard in every replay | Resolved |
-| Lower attack rate is only abstention | Matched-abstention test, 8.7: D2 is target-selective on variants, loses correct answers at the random rate | Resolved (D2); D1 filter and gate are not selective |
+| Lower attack rate is only abstention | Matched-abstention test, 8.7: D2 is target-selective on the variants (within-question p = 0.0024) but not on the original attacks (p = 0.57), and loses more correct answers than within-question random withholding; overall accuracy falls 10 points | Partially resolved (D2 is selective, not free); D1 filter and gate are not selective |
 | D1 is reported as detecting forgeries | 0/305 selective flags, 8.8 | Claim withdrawn: D1 does not detect consistent edits |
 | Models compared across runs | 4B and 8B reported separately; 8B baseline, clean and variants matched | Resolved |
 | Retrieval not exactly reproducible | 291/311 and 77/80 top-5 matches; batch offsets ~1e-4 | Partially explained, not resolved |
@@ -552,4 +585,5 @@ GPU log, with the same isolation and leakage guards as the benchmark replay.
 | Benign disagreement | Clean and non-material query-independent rows only | Open: no real restatement set |
 | One dataset, text pipeline only | FinQA, stand-in text, no image or hybrid pipeline | Open; not claimed |
 | No independent source of truth | D2 checks agreement between documents in the collection | Open; real SEC filing verification not attempted |
+| Not every suggested defense was built | D2 implements the cross-table check; no learned classifier between retrieval and generation was trained | Open; not claimed |
 

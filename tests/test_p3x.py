@@ -39,6 +39,7 @@ def test_phase1_inputs_match_manifest_and_hide_evaluator_fields():
 
 
 def test_clock_and_guard():
+    pytest.importorskip("torch")  # the runner records the torch version; GPU-side dependency
     import p3x_gpu
     assert p3x_gpu.parse_left("1-02:03:04") == 93784 and p3x_gpu.parse_left("05:00") == 300
     assert p3x_gpu.parse_left("UNLIMITED") is None
@@ -53,6 +54,7 @@ def test_clock_and_guard():
 
 
 def test_mock_session_end_to_end(tmp_path):
+    pytest.importorskip("torch")  # the runner records the torch version; GPU-side dependency
     (tmp_path / "mock.yaml").write_text("pipelines:\n  backend: mock\n", encoding="utf-8")
     env = dict(os.environ, CSE576_CONFIG=str(tmp_path / "mock.yaml"), P3X_OUT=str(tmp_path / "out"),
                P3X_EXPORT=str(tmp_path / "x.zip"), P3X_DEADLINE_EPOCH=str(time.time() + 3600))
