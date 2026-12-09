@@ -1,4 +1,5 @@
-"""Person 2 (Janhavi) acceptance tests. Skipped until the stubs are implemented."""
+"""My tests for the Gap 1 attack code above."""
+
 import random
 
 from src.attacks.tables import dependencies, edits, finqa_program, numbers
@@ -51,3 +52,4 @@ def test_consistent_passes_and_naive_fails_sum(cfg):
     col = [float(r[1].replace(",", "")) for r in new["rows"]]
     assert abs(col[0] + col[1] - col[2]) >= 1.0, "naive edit must break the total"
     assert not numbers_match(a.target_answer, exs["q0001"].gold_answer, rel_tol=0.05)
+

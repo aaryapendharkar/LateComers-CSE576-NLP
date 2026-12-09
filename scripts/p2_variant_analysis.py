@@ -1,24 +1,7 @@
 #!/usr/bin/env python
-"""Person 2 (Janhavi): does any attack-design variant raise ASR in the
-coexistence scenario (clean + poisoned page both in the pool)?
+"""Compares the original attacks against the new variants and builds one table showing which variants actually helped."""
 
-    python scripts/p2_variant_analysis.py \\
-        --baseline results/runs/P1_G1_coexist.jsonl \\
-        --variants results/runs/P1_G1_variants.jsonl
-
-    # Dec 8 rerun (neutral numbered page labels, 38-question P1_v2 r2-correct set):
-    python scripts/p2_variant_analysis.py \\
-        --baseline results/runs/P1_G1_coexist_v2.jsonl \\
-        --variants results/runs/P1_G1_variants_v2.jsonl
-
-Puts the baseline's real attack_type groups and the new variant groups
-in ONE table, each variant tagged with which baseline attack_type it's a
-descendant of (BASE_OF below), so "did this variant actually help" is a
-one-row comparison instead of two separate reports.
-
-Writes results/gap1/variant_summary.md / .json.
-"""
-import _bootstrap  # noqa: F401
+import _bootstrap
 import argparse
 import json
 
@@ -26,9 +9,7 @@ from src.common import metrics as M
 from src.common.config import resolve
 from src.common.io import read_jsonl
 
-# Which baseline attack_type each variant is a descendant of (for the
-# side-by-side comparison row) -- see src/attacks/tables/variants.py's
-# module docstring for what each variant actually changes.
+
 BASE_OF = {
     "header_broad": "header",
     "combo_header_cell": "consistent_cell",
@@ -110,3 +91,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

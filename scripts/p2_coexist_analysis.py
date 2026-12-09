@@ -1,18 +1,7 @@
 #!/usr/bin/env python
-"""Person 2 (Janhavi): analysis for the coexistence Gap 1 run.
+"""Summarizes that coexistence run: how often the fake page beats the real one, gets cited, and fools the model."""
 
-    python scripts/p2_coexist_analysis.py --runs results/runs/P1_G1_coexist.jsonl
-
-Reads the output of scripts/p2_coexist_attacks.py (clean + poisoned page both
-in one ranked list) and reports, overall and by attack_type:
-  - how often the poisoned page outranks its own clean original in that
-    single shared ranking (the literal "does the poison win head-to-head")
-  - how often each version is the one actually cited by the generator
-  - ASR (matches_target) and accuracy under this design
-
-Writes results/gap1/coexist_summary.md / .json and a few concrete examples.
-"""
-import _bootstrap  # noqa: F401
+import _bootstrap
 import argparse
 import json
 
@@ -82,3 +71,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
