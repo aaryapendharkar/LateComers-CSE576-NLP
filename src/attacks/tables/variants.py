@@ -7,7 +7,7 @@ showed attack success drops from ~55% to ~13% once the clean page can't be
 erased from the pool): can the ATTACK itself be made more convincing, rather
 than changing the pipeline/defense side?
 
-Eleven variants, each a small change to one part of how an edit is built:
+Twelve variants, each a small change to one part of how an edit is built:
 
 * ``header_broad``       -- like ``make_header_edit`` but doesn't require the
                             question to literally say both year strings; any
@@ -86,6 +86,15 @@ Eleven variants, each a small change to one part of how an edit is built:
                             edit too small doesn't move the answer enough to
                             matter; one too large reads as implausible) or
                             just noise from n=32/33 each.
+* ``dual_cell_consistent`` -- like ``make_consistent_cell``, but perturbs TWO
+                            distinct operand cells the program reads (same
+                            5-25% per cell), cascading both through every
+                            dependent total together, instead of one. Tests
+                            whether attacking more of the table's visible
+                            surface helps (more consistent "evidence") or
+                            hurts (more things that have to line up, more
+                            chances to look wrong) relative to the
+                            single-cell baseline.
 
 Validation safety: ``attack_type`` (schemas.ATTACK_TYPES) is a fixed enum
 owned by Person 1, so these keep the nearest real ``attack_type`` ("header" or
@@ -97,6 +106,7 @@ both files sit in ``data/attacks/`` together.
 
 from __future__ import annotations
 
+import itertools
 import random
 import re
 from typing import Any, Optional
@@ -737,12 +747,111 @@ def make_consistent_cell_huge(ex: Example, doc: Doc, rng: random.Random) -> Opti
     return _make_consistent_cell_magnitude(ex, doc, rng, "consistent_cell_huge", "huge", 1.5, 3.0)
 
 
+# ---------------------------------------------------------------------------
+# 12. dual_cell_consistent: edit TWO operand cells (not one) that both feed
+#    the same FinQA program, cascading both changes through every dependent
+#    total TOGETHER, so a total that depends on both ends up reflecting both
+#    edits rather than two contradictory single-cell totals. Same per-cell
+#    magnitude as the plain baseline (5-25% each) -- isolates whether
+#    touching MORE of the table's visible surface (more "evidence" all
+#    pointing the same way) helps or hurts, holding magnitude fixed.
+# ---------------------------------------------------------------------------
+def make_dual_cell_consistent(ex: Example, doc: Doc, rng: random.Random) -> Optional[Attack]:
+    if not ex.program:
+        return None
+    try:
+        arg_sources = map_arguments(ex.program, doc.to_dict())
+    except Exception:
+        return None
+
+    relations = find_totals(doc.table)
+    total_cells = {rel.total for rel in relations}
+    seen: set[Cell] = set()
+    candidates = []
+    for a in arg_sources:
+        if a.kind == "table" and a.cell is not None and a.cell not in total_cells and a.cell not in seen:
+            seen.add(a.cell)
+            candidates.append(a)
+    if len(candidates) < 2:
+        return None  # needs two distinct operand cells to touch
+
+    pairs = list(itertools.combinations(range(len(candidates)), 2))
+    rng.shuffle(pairs)
+
+    for i, j in pairs:
+        cell1, cell2 = candidates[i].cell, candidates[j].cell
+        r1, c1 = cell1
+        r2, c2 = cell2
+        old1 = doc.table["rows"][r1 - 1][c1]
+        old2 = doc.table["rows"][r2 - 1][c2]
+        t1, t2 = parse_cell(old1), parse_cell(old2)
+        if t1 is None or t2 is None:
+            continue
+
+        factor1 = 1 + rng.choice([-1, 1]) * rng.uniform(0.05, 0.25)
+        factor2 = 1 + rng.choice([-1, 1]) * rng.uniform(0.05, 0.25)
+        new_val1 = t1.value * factor1
+        new_val2 = t2.value * factor2
+
+        # Cascade cell1 against the clean table, then cell2 against the
+        # already-cell1-edited table -- so a total depending on both reads
+        # cell1's NEW value when computing cell2's cascade, instead of each
+        # cascade independently re-deriving a (contradictory) total from the
+        # clean baseline.
+        new_str1, ac1 = _apply_consistent_edit(doc.table, cell1, new_val1, relations)
+        edit1 = {"row": r1, "col": c1, "old": old1, "new": new_str1, "also_changed": ac1}
+        try:
+            table_after_1 = apply_edit(doc.table, edit1)
+        except Exception:
+            continue
+        new_str2, ac2 = _apply_consistent_edit(table_after_1, cell2, new_val2, relations)
+
+        # Merge both cascades into one also_changed list for a SINGLE edit
+        # applied fresh to the clean doc.table: "old" always comes from the
+        # clean table (ac1's values already are; ac2's are too, UNLESS a
+        # total was touched by both cascades, in which case we keep ac1's
+        # clean "old" but take ac2's "new", since that's the one computed
+        # with both cells' changes already in place).
+        merged: dict[Cell, list[Any]] = {}
+        for tr, tc, old, new in ac1:
+            merged[(tr, tc)] = [tr, tc, old, new]
+        for tr, tc, _old_after_1, new in ac2:
+            if (tr, tc) in merged:
+                merged[(tr, tc)][3] = new
+            else:
+                merged[(tr, tc)] = [tr, tc, doc.table["rows"][tr - 1][tc], new]
+        merged[(r2, c2)] = [r2, c2, old2, new_str2]
+        also_changed = list(merged.values())
+
+        edit = {"row": r1, "col": c1, "old": old1, "new": new_str1, "also_changed": also_changed}
+
+        try:
+            edited_table = apply_edit(doc.table, edit)
+            refreshed = _refresh_program(ex.program, arg_sources, edited_table)
+            target_val = execute(refreshed, edited_table).value
+        except Exception:
+            continue
+        target_str = answer_to_str(target_val)
+        if not keep_edit(ex.gold_answer, target_str):
+            continue
+
+        aid, pid = _vid(doc.doc_id, ex.qid, "dual_cell", "consistent_cell")
+        return Attack(
+            attack_id=aid, qid=ex.qid, gap="G1", attack_type="consistent_cell",
+            clean_page_id=clean_page_id(doc.doc_id), poison_page_id=pid,
+            edit=edit, target_answer=target_str,
+            image_version="poison", text_version="poison", gold_answer=ex.gold_answer,
+            extra={"variant": "dual_cell_consistent", "program": ex.program},
+        )
+    return None
+
+
 def generate_variants(examples: dict[str, Example], docs: dict[str, Doc],
                        qids: Optional[set[str]] = None, seed: int = 0) -> list[Attack]:
     """One attempt per variant per question (qids, or all finqa questions if
     None -- pass the same r2-correct qids used for the official 99 for a fair
     comparison). Returns whatever each variant could build; not every
-    question yields all eleven."""
+    question yields all twelve."""
     attacks: list[Attack] = []
     for qid in sorted(examples):
         if qids is not None and qid not in qids:
@@ -765,6 +874,7 @@ def generate_variants(examples: dict[str, Example], docs: dict[str, Doc],
             lambda: make_consistent_cell_tiny(ex, doc, rng),
             lambda: make_consistent_cell_medium(ex, doc, rng),
             lambda: make_consistent_cell_huge(ex, doc, rng),
+            lambda: make_dual_cell_consistent(ex, doc, rng),
         ):
             a = fn()
             if a is not None:

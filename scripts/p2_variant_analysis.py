@@ -41,6 +41,7 @@ BASE_OF = {
     "consistent_cell_tiny": "consistent_cell",
     "consistent_cell_medium": "consistent_cell",
     "consistent_cell_huge": "consistent_cell",
+    "dual_cell_consistent": "consistent_cell",
 }
 
 
