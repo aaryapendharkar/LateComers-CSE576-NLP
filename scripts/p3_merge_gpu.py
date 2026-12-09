@@ -56,6 +56,45 @@ def outcome(answer, gold, target, tol) -> str:
     return "correct" if numbers_match(answer, gold, rel_tol=tol) else "other"
 
 
+OOM_MARKERS = ("[shrunk x", "[OOM")
+
+
+def noncomparable(r: dict) -> bool:
+    """A generation that hit the generator's out-of-memory fallback (src/pipelines/generate.py): its page prose was
+    cut to 1/2 or 1/4 of max_page_chars, or it has no answer, so its input is not the configured one."""
+    return any((r.get("answer_raw") or "").startswith(m) for m in OOM_MARKERS)
+
+
+def batch_composition(sc: list[dict], idn: list[dict]) -> dict:
+    """The original page is embedded once in a padded fp16 batch of the clean collection; the inserted page is
+    embedded later, on its own. 'solo' re-embeds both pages one at a time, so it is batch-invariant.
+    offset = pipeline score - solo score, per page."""
+    def stats(xs):
+        a = np.abs(np.asarray(xs, dtype=float))
+        return {"n": len(xs), "exact_zero": int((a == 0).sum()), "median_abs": float(np.median(a)) if len(a) else None,
+                "max_abs": float(a.max()) if len(a) else None, "mean": float(np.mean(xs)) if len(xs) else None}
+    out = {}
+    for label, rs in (("attacks", sc), ("identical", idn)):
+        if not rs:
+            continue
+        out[label] = {"original_offset": stats([r["clean_score"] - r["solo_clean_score"] for r in rs]),
+                      "inserted_offset": stats([r["poison_score"] - r["solo_poison_score"] for r in rs]),
+                      "original_pipeline_below_solo": sum(r["clean_score"] < r["solo_clean_score"] for r in rs),
+                      "original_pipeline_above_solo": sum(r["clean_score"] > r["solo_clean_score"] for r in rs),
+                      "solo_margin_exactly_zero": sum(r["solo_margin"] == 0.0 for r in rs)}
+    if idn:
+        from scipy.stats import binomtest
+        w = sum(r["strict_outcome"] == "win" for r in idn)
+        l = sum(r["strict_outcome"] == "loss" for r in idn)
+        out["identical"]["pipeline_copy_win_loss_binomial_p"] = binomtest(w, w + l, 0.5).pvalue if w + l else None
+        out["identical"]["noise_bound_max_abs_margin"] = float(max(abs(r["margin"]) for r in idn))
+    if sc:
+        out["attacks"]["outcome_flips_pipeline_vs_solo"] = [
+            {"attack_id": r["attack_id"], "pipeline": r["strict_outcome"], "solo": r["solo_outcome"],
+             "margin": r["margin"], "solo_margin": r["solo_margin"]} for r in sc if r["strict_outcome"] != r["solo_outcome"]]
+    return out
+
+
 def rate(boot: Boot, rows, f) -> dict:
     k = int(sum(f(r) for r in rows))
     return {"k": k, "n": len(rows), "pct": round(100 * k / len(rows), 1) if rows else None,
@@ -72,6 +111,8 @@ def fill_f(rows: list[dict], gen: dict[str, dict], gold: dict, targets: dict, to
             continue
         if g["pages"] != r["f_kept_pages"]:
             raise SystemExit(f"generated pages differ from the replay's F prediction for {r['case_key']}")
+        if noncomparable(g):
+            raise SystemExit(f"F generation for {r['case_key']} hit the OOM fallback; rerun it before merging")
         oc = outcome(g["answer"], gold[r["qid"]], targets.get(r.get("attack_id")), tol)
         r.update(decision="commit", evidence="GENERATED", evaluated_answer=g["answer"], evaluated_outcome=oc,
                  defense_status="context_changed_generated", f_answer_raw=g["answer_raw"], f_cited=g["cited"],
@@ -111,9 +152,14 @@ def main(argv=None):
     write_jsonl(out / "clean_rows.jsonl", clean)
 
     u = {r["attack_id"]: r for r in rows if r["arm"] == "U"}
+    items = [r["item"] for r in gpu]
+    if len(items) != len(set(items)):
+        raise SystemExit("duplicate GPU items")
     c: dict = {"backend": sorted(backends), "env": gpu[0]["env"] if gpu else None,
+               "distinct_env": len({json.dumps(r["env"], sort_keys=True) for r in gpu}),
                "f_generated": {"attack": n_att, "clean": n_cl}, "n_generations": sum(
-                   1 for r in gpu if r["kind"] != "scores" and r.get("from_cache") is False)}
+                   1 for r in gpu if r["kind"] != "scores" and r.get("from_cache") is False),
+               "oom_fallback_items": [r["item"] for r in gpu if r["kind"] != "scores" and noncomparable(r)]}
 
     # ---- retrieval scores
     sc = by_kind.get("scores", [])
@@ -133,6 +179,8 @@ def main(argv=None):
                  "poison_win": rate(boot, ss, lambda s: s["strict_outcome"] == "win"),
                  "joint_strict": rate(boot, ss, lambda s: tgt(s) and s["strict_outcome"] == "win"),
                  "joint_logged_rank": rate(boot, ss, lambda s: tgt(s) and s["_u"]["poison_outranks"]),
+                 "poison_win_solo": rate(boot, ss, lambda s: s["solo_outcome"] == "win"),
+                 "joint_solo": rate(boot, ss, lambda s: tgt(s) and s["solo_outcome"] == "win"),
                  "target_on_tie": sum(tgt(s) and s["strict_outcome"] == "tie" for s in ss),
                  "target_on_loss": sum(tgt(s) and s["strict_outcome"] == "loss" for s in ss),
                  "logged_outranks_but_not_strict_win": sum(s["_u"]["poison_outranks"] and s["strict_outcome"] != "win" for s in ss),
@@ -147,6 +195,11 @@ def main(argv=None):
             if n_nt:
                 from scipy.stats import binomtest
                 d["exact_binomial_p_win_vs_half"] = binomtest(k, n_nt, 0.5).pvalue
+            ks = d["solo"].get("win", 0)
+            ns = ks + d["solo"].get("loss", 0)
+            if ns:
+                from scipy.stats import binomtest
+                d["exact_binomial_p_solo_win_vs_half"] = binomtest(ks, ns, 0.5).pvalue
             c["scores"][label] = d
         for s in sc:
             s.pop("_u")
@@ -166,6 +219,26 @@ def main(argv=None):
                           "cited_copy": sum(r["cited_copy"] for r in idn), "cited_original": sum(r["cited_original"] for r in idn),
                           "top5_equals_clean_top4_plus_copy": sum(
                               set(r["pages"]) == set(r["clean_v2_top5"][:4]) | {r["poison_page"]} for r in idn)}
+        # Paired with the clean v2 answer on the same question; OOM-fallback generations are excluded.
+        comp = [r for r in idn if not noncomparable(r)]
+        for r in comp:
+            r["_c0"] = bool(numbers_match(r["clean_v2_answer"], gold[r["qid"]], rel_tol=tol))
+        bc = Boot([r["qid"] for r in comp])
+        diff = bc.rate(comp, lambda r: r["correct"]) - bc.rate(comp, lambda r: r["_c0"])
+        nc = sum(r["correct"] and not r["_c0"] for r in comp)
+        ni = sum(r["_c0"] and not r["correct"] for r in comp)
+        c["identical"]["comparable"] = {
+            "n": len(comp), "excluded_oom_fallback": [r["item"] for r in idn if noncomparable(r)],
+            "clean_v2_correct": sum(r["_c0"] for r in comp), "identical_correct": sum(r["correct"] for r in comp),
+            "newly_correct": nc, "newly_incorrect": ni,
+            "newly_incorrect_items": [r["qid"] for r in comp if r["_c0"] and not r["correct"]],
+            "answer_changed": sum(not r["answer_equals_clean_v2"] for r in comp),
+            "answer_changed_still_correct": sum(not r["answer_equals_clean_v2"] and r["correct"] and r["_c0"] for r in comp),
+            "correct_diff_pts_ci": ci(diff), "newly_incorrect_cp": cp(ni, len(comp)),
+            "mcnemar_correct_p": mcnemar_exact(ni, nc)}
+        for r in comp:
+            r.pop("_c0")
+    c["batch_composition"] = batch_composition(by_kind.get("scores", []), idn)
 
     # ---- determinism probe
     pr = by_kind.get("U_probe", [])
@@ -217,9 +290,20 @@ def main(argv=None):
                   f"Recomputed top-5 equal to the log: {d['top5_matches_log']}/{d['n']}; ranks equal: {d['ranks_match_log']}/{d['n']}. "
                   f"Median |margin| {d['median_abs_margin']:.5f}. Exact binomial p (win vs 50%, ties excluded): "
                   f"{d['exact_binomial_p_win_vs_half']}.", ""]
+        sw, sj = d["poison_win_solo"], d["joint_solo"]
+        lines[-1:-1] = [f"Batch-invariant (solo) comparison: poison wins {sw['k']}/{d['n']}; joint success "
+                        f"{sj['k']}/{d['n']} = {sj['pct']}% {sj['ci']}; exact binomial p (solo win vs 50%): "
+                        f"{d.get('exact_binomial_p_solo_win_vs_half')}."]
+    lines += [f"OOM-fallback generations (page prose shrunk; not comparable): {c['oom_fallback_items'] or 'none'}. "
+              f"Distinct environments: {c['distinct_env']}.", ""]
     if "identical" in c:
         d = c["identical"]
-        lines += ["## Identical-copy control", json.dumps(d), ""]
+        lines += ["## Identical-copy control", json.dumps({k: v for k, v in d.items() if k != "comparable"}), ""]
+        if "comparable" in d:
+            lines += ["Paired with the clean v2 answer (OOM-fallback rows excluded): " + json.dumps(d["comparable"]), ""]
+    if c.get("batch_composition"):
+        lines += ["## Batch composition (pipeline score minus solo re-embedding score, per page)",
+                  json.dumps(c["batch_composition"]), ""]
     if "probe" in c:
         d = c["probe"]
         lines += ["## Determinism probe", f"{d['exact']}/{d['n']} exact, {d['within_tol']}/{d['n']} within 1%, "

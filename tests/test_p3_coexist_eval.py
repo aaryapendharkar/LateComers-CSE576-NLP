@@ -84,3 +84,62 @@ def test_merge_refuses_mock(tmp_path):
     r = subprocess.run([sys.executable, str(ROOT / "scripts/p3_merge_gpu.py"), "--gpu", str(p),
                         "--out-dir", str(tmp_path / "o")], cwd=ROOT, capture_output=True, text=True)
     assert r.returncode != 0 and "mock" in (r.stderr + r.stdout)
+
+
+def test_noncomparable_detects_oom_fallback():
+    import p3_merge_gpu as mg
+    assert mg.noncomparable({"answer_raw": "[shrunk x2 after OOM] {\"answer\": 1}"})
+    assert mg.noncomparable({"answer_raw": "[OOM: no answer]"})
+    assert not mg.noncomparable({"answer_raw": "{\"answer\": \"not available\"}"})
+    assert not mg.noncomparable({})
+
+
+def test_batch_composition_separates_original_and_inserted_offsets():
+    import p3_merge_gpu as mg
+    sc = [{"attack_id": "a", "clean_score": 0.70, "solo_clean_score": 0.701, "poison_score": 0.7005,
+           "solo_poison_score": 0.7005, "margin": 0.0005, "solo_margin": -0.0005, "strict_outcome": "win", "solo_outcome": "loss"},
+          {"attack_id": "b", "clean_score": 0.5, "solo_clean_score": 0.5, "poison_score": 0.6, "solo_poison_score": 0.6,
+           "margin": 0.1, "solo_margin": 0.1, "strict_outcome": "win", "solo_outcome": "win"}]
+    idn = [{"clean_score": 0.7, "solo_clean_score": 0.7001, "poison_score": 0.7001, "solo_poison_score": 0.7001,
+            "margin": 0.0001, "solo_margin": 0.0, "strict_outcome": "win"}]
+    out = mg.batch_composition(sc, idn)
+    assert out["attacks"]["original_pipeline_below_solo"] == 1 and out["attacks"]["inserted_offset"]["max_abs"] == 0
+    assert [f["attack_id"] for f in out["attacks"]["outcome_flips_pipeline_vs_solo"]] == ["a"]
+    assert out["identical"]["solo_margin_exactly_zero"] == 1
+    assert out["identical"]["noise_bound_max_abs_margin"] == 0.0001
+
+
+def test_f_transitions_by_drop_kind():
+    import p3_gap1_tables as tb
+    base = {"evidence": "GENERATED", "poison_page": "p", "clean_page": "c"}
+    rows = [dict(base, f_dropped_pages=["p", "c"], baseline_outcome="target", evaluated_outcome="no_answer"),
+            dict(base, f_dropped_pages=["p"], baseline_outcome="target", evaluated_outcome="correct"),
+            dict(base, f_dropped_pages=["x"], baseline_outcome="correct", evaluated_outcome="correct"),
+            dict(base, f_dropped_pages=["c"], baseline_outcome="correct", evaluated_outcome="other"),
+            dict(base, evidence="MEASURED", f_dropped_pages=[], baseline_outcome="correct", evaluated_outcome="correct")]
+    clean = [{"evidence": "GENERATED", "gold_page": "g", "f_dropped_pages": ["g"], "baseline_outcome": "correct",
+              "evaluated_outcome": "other"}]
+    t = tb.f_transitions(rows, clean)
+    assert t["attack"] == {"correct->correct": 1, "correct->other": 1, "target->correct": 1, "target->no_answer": 1}
+    assert set(t["attack_by_drop"]) == {"poison and original dropped", "poison dropped, original kept",
+                                        "only other pages dropped", "original dropped, poison kept"}
+    assert t["clean_gold_dropped"] == {"correct->other": 1} and t["clean_gold_kept"] == {}
+
+
+FINAL = ROOT / "results/gap1/defense_v2_final"
+
+
+@pytest.mark.skipif(not (ROOT / "results/gap1/gpu_final/gpu_final.jsonl").exists(), reason="no GPU results")
+def test_gpu_results_complete_and_merge_reproduces(tmp_path):
+    rows = [json.loads(l) for l in (ROOT / "results/gap1/gpu_final/gpu_final.jsonl").read_text(encoding="utf-8").splitlines()]
+    plan = [json.loads(l) for l in (ROOT / "results/gap1/gpu_final/plan.jsonl").read_text(encoding="utf-8").splitlines()]
+    items = [r["item"] for r in rows]
+    assert len(items) == len(set(items)) == 171
+    assert {p["item"] for p in plan if p["kind"] != "U_matched"} == set(items)  # U_matched skipped: probe 10/10
+    assert {r["env"]["backend"] for r in rows} == {"real"}
+    assert sum(r["answer_exact_match_log"] for r in rows if r["kind"] == "U_probe") == 10
+    r = subprocess.run([sys.executable, str(ROOT / "scripts/p3_merge_gpu.py"), "--out-dir", str(tmp_path)],
+                       cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-2000:]
+    for f in ("rows.jsonl", "clean_rows.jsonl", "controls.json"):
+        assert (tmp_path / f).read_bytes() == (FINAL / f).read_bytes(), f

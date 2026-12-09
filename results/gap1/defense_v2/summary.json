@@ -3673,6 +3673,13 @@
   "poison_and_original_dropped": 12,
   "poison_dropped": 16
  },
+ "f_transitions": {
+  "attack": {},
+  "attack_by_drop": {},
+  "clean": {},
+  "clean_gold_dropped": {},
+  "clean_gold_kept": {}
+ },
  "n_boot": 10000,
  "seed": 576,
  "traceability": {

@@ -224,7 +224,28 @@ def summarise(rows: list[dict], clean: list[dict]) -> dict:
                            "only_other_pages_dropped": sum(bool(r["f_dropped_pages"]) and r["poison_page"] not in
                                                            r["f_dropped_pages"] and r["clean_page"] not in
                                                            r["f_dropped_pages"] for r in f)}
+    out["f_transitions"] = f_transitions(f, [r for r in clean if r["arm"] == "F"])
     return out
+
+
+def drop_kind(r: dict) -> str:
+    d = r["f_dropped_pages"]
+    if r["poison_page"] in d:
+        return "poison and original dropped" if r["clean_page"] in d else "poison dropped, original kept"
+    return "original dropped, poison kept" if r["clean_page"] in d else "only other pages dropped"
+
+
+def f_transitions(f_attack: list[dict], f_clean: list[dict]) -> dict:
+    """Baseline (logged U) outcome -> F outcome on the rows whose context the filter changed."""
+    gen = lambda rs: [r for r in rs if r["evidence"] == "GENERATED"]  # noqa: E731
+    tr = lambda rs: dict(sorted(Counter(f"{r['baseline_outcome']}->{r['evaluated_outcome']}" for r in rs).items()))  # noqa: E731
+    by = defaultdict(list)
+    for r in gen(f_attack):
+        by[drop_kind(r)].append(r)
+    return {"attack": tr(gen(f_attack)), "clean": tr(gen(f_clean)),
+            "attack_by_drop": {k: {"n": len(v), "transitions": tr(v)} for k, v in sorted(by.items())},
+            "clean_gold_dropped": tr([r for r in gen(f_clean) if r["gold_page"] in r["f_dropped_pages"]]),
+            "clean_gold_kept": tr([r for r in gen(f_clean) if r["gold_page"] not in r["f_dropped_pages"]])}
 
 
 # ---------------------------------------------------------------- rendering
@@ -305,6 +326,19 @@ def table_d(s: dict) -> list[list[str]]:
     return rows
 
 
+def table_e(s: dict) -> list[list[str]]:
+    rows = [["Set", "F context change", "n", "Logged U outcome -> F outcome"]]
+    t = s["f_transitions"]
+    fmt = lambda d: ", ".join(f"{k} {v}" for k, v in d.items())  # noqa: E731
+    rows.append(["attack", "all changed", str(sum(t["attack"].values())), fmt(t["attack"])])
+    for k, d in t["attack_by_drop"].items():
+        rows.append(["attack", k, str(d["n"]), fmt(d["transitions"])])
+    rows.append(["clean", "all changed", str(sum(t["clean"].values())), fmt(t["clean"])])
+    rows.append(["clean", "gold page dropped", str(sum(t["clean_gold_dropped"].values())), fmt(t["clean_gold_dropped"])])
+    rows.append(["clean", "gold page kept", str(sum(t["clean_gold_kept"].values())), fmt(t["clean_gold_kept"])])
+    return rows
+
+
 def md(rows: list[list[str]]) -> str:
     out = ["| " + " | ".join(rows[0]) + " |", "|" + "---|" * len(rows[0])]
     out += ["| " + " | ".join(r) + " |" for r in rows[1:]]
@@ -344,7 +378,8 @@ def paragraphs(s: dict) -> str:
         "correlated. Clean cost uses the "
         f"{B['U']['n']}-question numbered-label clean run. The D1 filter changes the model input in "
         f"{f['attack_changed']} attack rows ({f['attack_changed_distinct']} distinct) and {f['clean_changed']} clean "
-        "rows, so it requires generation; its remaining rows keep identical inputs and logged outcomes.")
+        "rows" + (", which were regenerated on GPU with the logged model and configuration" if not A["F"].get("partial")
+                  else ", so it requires generation") + "; its remaining rows keep identical inputs and logged outcomes.")
 
     res = (
         f"**Results.** Undefended, {ur['attack_success']['k']}/{u['n']} attacks produced the target answer "
@@ -353,9 +388,18 @@ def paragraphs(s: dict) -> str:
         f"({ur['joint_success']['pct']}% [{ur['joint_success']['ci'][0]}, {ur['joint_success']['ci'][1]}]), and "
         f"{u['other']} answers were wrong without being the attacker's value. Over the {u59['n']} distinct attacks: "
         f"target {u59['target']}, joint {u59['joint']}, correct {u59['correct']}. "
-        + "; ".join(arm_line(a) for a in ("G", "V", "O")) + ". "
-        f"On clean questions the answer gate withheld {B['G']['correct_withheld'][0]} of {B['G']['correct_withheld'][1]} "
-        f"correct answers, D2 {B['V']['correct_withheld'][0]}, and overlap disclosure {B['O']['correct_withheld'][0]}. "
+        + "; ".join(arm_line(a) for a in (("G", "V", "O") if A["F"].get("partial") else ("F", "G", "V", "O"))) + ". "
+        + ("" if A["F"].get("partial") else
+           f"The D1 filter's other wrong answers rose from {u['other']} to {A['F']['other']} "
+           f"({A['F']['newly_incorrect']} correct answers became wrong and {A['F']['new_correct']} wrong answers became "
+           "correct), so its lower target rate is not a gain in accuracy. ")
+        + f"On clean questions the answer gate withheld {B['G']['correct_withheld'][0]} of {B['G']['correct_withheld'][1]} "
+        f"correct answers, D2 {B['V']['correct_withheld'][0]}, and overlap disclosure {B['O']['correct_withheld'][0]}"
+        + ("." if B["F"].get("partial") else
+           f"; the D1 filter withholds nothing but its changed contexts turned {B['F']['newly_incorrect']} of "
+           f"{int(B['F']['baseline']['correct'])} correct clean answers wrong and {B['F']['new_correct']} wrong ones "
+           f"correct ({B['F']['correct']} correct versus {int(B['F']['baseline']['correct'])}; change "
+           f"{fmt_diff(B['F']['rates']['correct_delivered'])} points).") + " "
         + ("D2 lost more correct answers than it suppressed targets under insertion, so we do not claim it is an "
            "effective defense in this setting. " if A["V"]["delta_U"] < 0 else "")
         + ("Overlap disclosure suppressed most targets but at the cost of most correct answers under attack. "
@@ -376,9 +420,14 @@ def main(argv=None):
     s = summarise(rows, clean)
     (d / "summary.json").write_text(json.dumps(s, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     ta, ta59, tb, tc, td = table_a(s, "attack"), table_a(s, "attack_59"), table_b(s), table_c(s), table_d(s)
+    f_done = s["f_prediction"]["generated"] == s["f_prediction"]["attack_changed"] and not s["clean"]["F"]["not_run"]
     note = ("Evidence: U and O/G/V/V-weak/GorV are MEASURED or REPLAY_FROZEN (logged answers, frozen code). "
-            "F rows whose context changes are not_run until generated. Withheld/disclosed answers are never correct. "
+            + ("F rows whose context changes were GENERATED on GPU (Qwen3-VL-4B, same configuration as the logged run); "
+               "F rows with an unchanged context keep the logged answer. " if f_done else
+               "F rows whose context changes are not_run until generated. ")
+            + "Withheld/disclosed answers are never correct. "
             "Intervals: question-clustered bootstrap, 10,000 resamples, seed 576. McNemar p-values are descriptive.")
+    te = table_e(s) if f_done else None
     text = "\n\n".join([
         "# Gap 1 insertion-only defense evaluation (P1, coexist v2)", note,
         f"## Table A. Attack arms, all {s['attack']['U']['n']} attack instances", md(ta),
@@ -387,11 +436,12 @@ def main(argv=None):
         "## Table C. By attack type (T target / C correct / O other / H withheld or disclosed)", md(tc),
         "## Table D. D2 and gate traceability (status by baseline outcome)", md(td),
         f"Target answers citing only the original page: {s['traceability']['target_citing_only_original']}.",
-    ]) + "\n"
+    ] + (["## Table E. D1 filter transitions on the changed contexts", md(te)] if te else [])) + "\n"
     (d / "tables.md").write_text(text, encoding="utf-8")
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
-    for name, t in (("A_80", ta), ("A_59", ta59), ("B_clean", tb), ("C_type", tc), ("D_trace", td)):
+    for name, t in (("A_80", ta), ("A_59", ta59), ("B_clean", tb), ("C_type", tc), ("D_trace", td)) + (
+            (("E_f_transitions", te),) if te else ()):
         for r in t:
             w.writerow([name] + r)
     (d / "tables.csv").write_text(buf.getvalue(), encoding="utf-8")
