@@ -18,6 +18,15 @@ Field edits (unit / header)::
     {"field": "unit_note", "old": "in millions", "new": "in thousands"}
     {"field": "header", "old": ["", "2019", "2018"], "new": ["", "2018", "2019"]}
 
+Field edit + cell edit in ONE edit (e.g. retitle the table "As Restated" and change a cell)::
+
+    {"field": "title", "field_old": "Selected data", "field_new": "Selected data (as restated)",
+     "row": 1, "col": 1, "old": "1,204", "new": "1,312", "also_changed": []}
+
+  ``field_old`` / ``field_new`` are optional; when absent a field edit uses ``old`` / ``new``
+  as in the examples above, so every edit written before Dec 8 behaves exactly as before.
+  ``old`` / ``new`` always mean the cell when ``row`` is present AND ``field_*`` are given.
+
 Optional for any edit: ``"pre_text"`` / ``"post_text"`` replacement strings
 (for the consistent_cell_text variant).
 """
@@ -55,9 +64,13 @@ def apply_edit(doc_or_table: dict[str, Any], edit: dict[str, Any], check_old: bo
         f = edit["field"]
         if f not in ("unit_note", "header", "title"):
             raise EditError(f"unsupported field edit {f!r}")
-        if check_old and table.get(f) != edit["old"]:
-            raise EditError(f"{f} is {table.get(f)!r}, edit expected {edit['old']!r}")
-        table[f] = copy.deepcopy(edit["new"])
+        # field_old / field_new let one edit change a field AND a cell: "old"/"new" belong to the
+        # cell then. Without them the field edit reads old/new exactly as before.
+        field_old = edit.get("field_old", edit.get("old"))
+        field_new = edit.get("field_new", edit.get("new"))
+        if check_old and table.get(f) != field_old:
+            raise EditError(f"{f} is {table.get(f)!r}, edit expected {field_old!r}")
+        table[f] = copy.deepcopy(field_new)
     if "row" in edit:
         grid = [list(table["header"])] + [list(r) for r in table["rows"]]
         _set_cell(grid, edit["row"], edit["col"], edit["old"], edit["new"], check_old)
