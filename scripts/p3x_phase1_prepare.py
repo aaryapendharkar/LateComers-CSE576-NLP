@@ -4,7 +4,7 @@
     python scripts/p3x_phase1_prepare.py   # -> results/exploratory/p1x/{items.jsonl, eval_key.jsonl, manifest.json}
 
 Population = every row the frozen D2-0.1 primary verifier WITHHELD in the completed, integrated Sol 8B results
-(results/exploratory/inputs/sol_8b = the variants_8b/ folder of p3_gpu_variants_results.zip, sha256 199bf4d6...):
+(results/gap1/variants_8b = the variants_8b/ folder of p3_gpu_variants_results.zip, sha256 199bf4d6...; byte-identical CPU re-merge):
 the 311 variants, the 80 originals, the 76 query-independent rows and the 46-question 8B clean run. The frozen D2 is
 re-run here on CPU (same code, same opaque ids, same collection) only to recover WHICH cells conflicted and with WHICH
 pages; its decision must equal the integrated row (checked).
@@ -34,7 +34,7 @@ from src.common.config import get_config
 from src.pipelines.generate import shorten_page_text
 
 ROOT = Path(__file__).resolve().parents[1]
-SOL = ROOT / "results/exploratory/inputs/sol_8b/variants_8b"
+SOL = ROOT / "results/gap1/variants_8b"
 OUT = ROOT / "results/exploratory/p1x"
 SETS = {  # name -> (integrated attack log, extra attack records)
     "variants": ("runs/P1_G1_variants_v2_used.jsonl", ""),
