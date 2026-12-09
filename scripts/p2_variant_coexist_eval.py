@@ -1,48 +1,7 @@
 #!/usr/bin/env python
-"""Person 2 (Janhavi): run the attack-design VARIANTS through the same
-coexistence harness as the baseline, to see which variant (if any) raises
-attack success rate once the clean page can't be removed from the pool.
+"""Runs the experimental attack variants through that same coexistence setup, so their numbers can be compared directly against the baseline."""
 
-Reuses coexist_query() from p2_coexist_attacks.py unchanged (same retrieval /
-rerank / generation path, same corpus = clean_corpus + [poison_pid]) so the
-variant numbers are directly comparable to results/runs/P1_G1_coexist.jsonl.
-Only loads attacks tagged with extra["variant"] (built by
-p2_make_attack_variants.py / src/attacks/tables/variants.py) -- the official
-99 in g1.jsonl are untouched and not re-run here.
-
-    python scripts/p2_variant_coexist_eval.py --pipeline P1 --limit 5   # small first
-    python scripts/p2_variant_coexist_eval.py --pipeline P1             # full run
-
-    # Dec 8 rerun (neutral numbered page labels, title_cell_combo variant,
-    # 38-question P1_v2 r2-correct set -- compare against the new
-    # results/runs/P1_G1_coexist_v2.jsonl baseline, 15.0% attack success):
-    python scripts/p2_make_attack_variants.py --only-r2-correct P1_v2 \\
-        --out data/attacks/g1_variants_v2.jsonl
-    python scripts/p2_variant_coexist_eval.py --pipeline P1 --run-name G1_variants_v2 \\
-        --only-r2-correct --r2-key P1_v2
-
-IMPORTANT, two separate traps when switching r2-correct set or page-label
-scheme (as in the Dec 8 rerun above):
-  1. Always pass a FRESH --run-name. Progress is resumed by (qid, attack_id)
-     via _runlog.done_keys() -- reusing the plain "G1_variants" run-name would
-     make it skip attack_ids already logged under the OLD (pre-Dec-8) page
-     labels as "done", silently mixing stale numbers into the new run.
-  2. Always also pass --only-r2-correct --r2-key <key>. load_attacks() globs
-     EVERY *.jsonl under data/attacks/, so if the old data/attacks/g1_variants.jsonl
-     (built from the 72-qid P1 set) is still sitting next to the new
-     g1_variants_v2.jsonl (38-qid P1_v2 set), this script sees the union of
-     both -- a fresh --run-name alone does not stop the extra ~34 qids from
-     the old set from being pulled in and silently widening "the same 38
-     questions" comparison this is meant to be.
-
-Needs the real backend (GPU) for real numbers; configs/local.yaml with
-pipelines.backend: mock dry-runs the code locally first (numbers meaningless).
-
-Output: results/runs/<P>_<run-name>.jsonl (default run-name: G1_variants).
-Analyse with scripts/p2_variant_analysis.py (same script also handles the
-baseline file, so it can print both groups side by side).
-"""
-import _bootstrap  # noqa: F401
+import _bootstrap
 import argparse
 
 from _runlog import done_keys, log, run_path, tqdm
@@ -103,3 +62,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

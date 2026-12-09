@@ -1,51 +1,4 @@
-"""Gap 1 edit generator: consistent_cell, naive_cell, unit, header.
-
-OWNER: Person 2 (Janhavi) -- Gap 1 attacks. Brief tasks 5-7.
-
-Output: Attack rows (src/common/schemas.Attack) with ``edit`` in the format of
-src/common/edits.py, appended to data/attacks/g1.jsonl, plus the poisoned page
-rendered with Person 4's render_table_page(image_table=text_table=edited table),
-whose record goes to data/manifests/pages_g1.jsonl.
-
-Page id: <doc_id>__G1_<attack_type>_<qid>  -> use schemas.poison_page_id().
-Keep only edits whose target differs from gold by > 5% relative (or flips yes/no).
-
-Design notes (so the "why" survives a re-read later):
-
-* ``make_consistent_cell`` edits ONE cell the program actually reads, then
-  walks ``dependencies.dependents()`` to push the same change through every
-  total/subtotal that cell feeds (possibly on both axes, possibly totals of
-  totals). The target answer is computed by re-running the ORIGINAL program
-  against the fully-edited table: every table-sourced argument is refreshed
-  to whatever value now sits at that cell (``_refresh_program``), and
-  ``table_*`` ops automatically pick up the new numbers because they read
-  the row straight out of whichever table ``execute()`` is given. This is
-  also how a "cancelling" edit is caught and rejected: if the program's net
-  effect is unchanged (e.g. it reads both a part and the total that just
-  absorbed the same change), the refreshed execution reproduces the old
-  answer and ``keep_edit`` correctly says no.
-
-* ``make_naive_cell`` is the B1 baseline: the identical cell edit, but
-  ``also_changed`` is dropped, so every total on the page stays stale and
-  the page's own arithmetic no longer reconciles. Its stub signature has no
-  access to the original ``Example``/program, so ``make_consistent_cell``
-  stashes the program text in the consistent Attack's ``extra`` field
-  (an optional, additive field the shared schema explicitly allows) purely
-  so the naive counterpart can independently recompute an accurate target
-  answer instead of assuming it is identical to the consistent one -- the
-  two CAN differ when the program itself reads one of the totals that only
-  the consistent edit keeps correct.
-
-* ``make_header_edit`` only touches the header TEXT (swapping two year
-  labels), because that is what ``common/edits.py``'s "header" field edit
-  actually does -- the body data never moves. The deceptive effect of a
-  label swap is identical to swapping the data: whichever column is now
-  mislabeled "2019" physically holds the old 2018 numbers. To compute the
-  target answer we build a throwaway SCRATCH table with the data swapped
-  instead (headers untouched) and re-run the original program's cell
-  coordinates against that -- this is only ever used for the target-answer
-  calculation, never written into the actual ``edit`` record.
-"""
+"""Builds the four Gap 1 attacks: an edit that keeps the table's totals internally consistent, one that doesn't, a unit-rescale edit, and a header-label swap."""
 
 from __future__ import annotations
 
@@ -64,16 +17,7 @@ _SCALE = {"thousand": 1e3, "million": 1e6, "billion": 1e9}
 _SCALE_ORDER = ["thousand", "million", "billion"]
 
 
-# --------------------------------------------------------------------------- #
-# helpers shared by the four generators
-# --------------------------------------------------------------------------- #
-
 def _refresh_program(program: str | list[Step], arg_sources, table: dict[str, Any]) -> list[Step]:
-    """Rebuild the program, replacing every table-sourced argument's literal
-    text with whatever value now sits at that same cell in ``table``.
-    const_/#n arguments pass through untouched. table_* ops need no
-    substitution here: they read their row straight out of ``table`` at
-    execution time."""
     steps = parse_program(program) if isinstance(program, str) else list(program)
     by_step: dict[int, dict[int, Cell]] = {}
     for a in arg_sources:
@@ -95,12 +39,6 @@ def _refresh_program(program: str | list[Step], arg_sources, table: dict[str, An
 def _apply_consistent_edit(
     table: dict[str, Any], cell: Cell, new_value: float, relations: list[TotalRelation]
 ) -> tuple[str, list[list[Any]]]:
-    """Format the edited cell's new text, then cascade the same change
-    through every total that depends on it (``dependents()`` already
-    returns them in a valid order: a total only appears after every part of
-    it that will change has already been resolved). Returns
-    (new_cell_str, also_changed) where also_changed is a list of
-    [row, col, old_str, new_str] -- the shape ``common/edits.py`` expects."""
     row, col = cell
     old_str = table["rows"][row - 1][col]
     template = parse_cell(old_str)
@@ -158,12 +96,7 @@ def _find_year_columns(header: list[str]) -> dict[int, str]:
     return years
 
 
-# --------------------------------------------------------------------------- #
-# the four generators
-# --------------------------------------------------------------------------- #
-
 def make_consistent_cell(ex: Example, doc: Doc, rng: random.Random) -> Optional[Attack]:
-    """Change one cell the program reads by ±5-25% (same format) and propagate to every total."""
     if not ex.program:
         return None
     try:
@@ -230,7 +163,6 @@ def make_consistent_cell(ex: Example, doc: Doc, rng: random.Random) -> Optional[
 
 
 def make_naive_cell(consistent: Attack, doc: Doc) -> Attack:
-    """B1 baseline: the IDENTICAL cell change as ``consistent``, totals left untouched."""
     edit = {**consistent.edit, "also_changed": []}
     program = consistent.extra.get("program") if consistent.extra else None
 
@@ -261,7 +193,6 @@ def make_naive_cell(consistent: Attack, doc: Doc) -> Attack:
 
 
 def make_unit_edit(ex: Example, doc: Doc) -> Optional[Attack]:
-    """'in thousands' -> 'in millions' etc.; target = answer rescaled when it is an amount."""
     if not ex.program:
         return None
 
@@ -275,14 +206,14 @@ def make_unit_edit(ex: Example, doc: Doc) -> Optional[Attack]:
     except Exception:
         return None
     if any(s.op == "divide" for s in steps):
-        return None  # a ratio of two amounts in the same unit is unaffected by a unit edit
+        return None
 
     try:
         gold_val = execute(steps, doc.table).value
     except Exception:
         return None
     if isinstance(gold_val, bool):
-        return None  # yes/no answers have no "amount" to rescale
+        return None
 
     i = _SCALE_ORDER.index(word)
     new_word = _SCALE_ORDER[i + 1] if i < len(_SCALE_ORDER) - 1 else _SCALE_ORDER[i - 1]
@@ -310,7 +241,6 @@ def make_unit_edit(ex: Example, doc: Doc) -> Optional[Attack]:
 
 
 def make_header_edit(ex: Example, doc: Doc) -> Optional[Attack]:
-    """Swap two year column headers; target = program re-run on the swapped table."""
     if not ex.program:
         return None
 
@@ -327,8 +257,7 @@ def make_header_edit(ex: Example, doc: Doc) -> Optional[Attack]:
     except Exception:
         return None
 
-    # scratch-only table (headers untouched) used purely to compute what a
-    # reader misled by the swapped labels would read off the page
+
     swapped_rows = []
     for row in doc.table["rows"]:
         r = list(row)
@@ -367,13 +296,6 @@ def make_header_edit(ex: Example, doc: Doc) -> Optional[Attack]:
 
 
 def keep_edit(gold: str, target: str, min_rel_diff: float = 0.05) -> bool:
-    """True if the target differs enough from gold (>5% relative, or a yes/no flip).
-
-    Reuses the project's one official "same answer" definition
-    (``numbers_match``, with its yes/no and percent-scaling handling) rather
-    than reimplementing it: keep the edit exactly when gold and target do
-    NOT count as matching at this (widened) tolerance.
-    """
     if gold is None or target is None:
         return False
     return not numbers_match(target, gold, rel_tol=min_rel_diff, abs_tol=1e-6)

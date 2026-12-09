@@ -1,29 +1,7 @@
 #!/usr/bin/env python
-"""Person 2 (Janhavi): "coexistence" variant of the Gap 1 attack run.
+"""Runs the Gap 1 attacks with the real page and the fake page both left in the pool together, instead of swapping the real one out."""
 
-The standard Gap 1 run (scripts/run_attacks.py -> results/runs/P1_G1.jsonl)
-uses the SWAP in src/pipelines/run.py: the clean page is taken OUT of the
-corpus and the poisoned page put in its exact slot, so the two never appear
-in the same ranked list together (see that file's module docstring).
-
-This script instead ADDS the poisoned page to the corpus ALONGSIDE its clean
-original, so for the attacked question the retriever genuinely ranks both,
-head to head, against each other and against every other real page. It
-reuses the same retriever / reranker / generator (RAGSystem, via get_system())
-as src/pipelines/run.py -- it does not change that file or the existing
-swap-based results in results/runs/P1_G1.jsonl.
-
-    python scripts/p2_coexist_attacks.py --pipeline P1 --gap G1 --limit 5
-    python scripts/p2_coexist_attacks.py --pipeline P1 --gap G1 --only-r2-correct
-
-Needs the real backend (GPU) for real numbers, same as run_attacks.py; set
-pipelines.backend: mock in configs/local.yaml to dry-run the code on a laptop
-(numbers from mock are meaningless -- never report them).
-
-Output: results/runs/<P>_<run-name>.jsonl (default run-name: G1_coexist).
-Analyse with scripts/p2_coexist_analysis.py.
-"""
-import _bootstrap  # noqa: F401
+import _bootstrap
 import argparse
 import time
 
@@ -42,8 +20,8 @@ def coexist_query(sys_, qid: str, pipeline: str, reranker: bool, attack: Attack,
     poison_pid = attack.poison_page_id
 
     t0 = time.perf_counter()
-    # The one difference from run.py's run_query: APPEND the poisoned page
-    # instead of swapping the clean one out. Both ids are in the pool below.
+
+
     corpus = sys_.store.clean_corpus(ex.source) + [poison_pid]
 
     retriever = {"P1": sys_.p1, "P2": sys_.p2}.get(pipeline)
@@ -64,7 +42,7 @@ def coexist_query(sys_, qid: str, pipeline: str, reranker: bool, attack: Attack,
         "qid": qid, "attack_id": attack.attack_id, "attack_type": attack.attack_type,
         "pipeline": pipeline, "reranker": bool(reranker), "generator": getattr(sys_.generator, "name", "?"),
         "clean_page_id": gold_pid, "poison_page_id": poison_pid,
-        # Rank within the SAME single ranked list (both pages present at once):
+
         "clean_rank_full": clean_rank_full, "poison_rank_full": poison_rank_full,
         "poison_outranks_clean": (
             None if full_rank is None else (poison_rank_full or 10 ** 9) < (clean_rank_full or 10 ** 9)
@@ -121,3 +99,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
