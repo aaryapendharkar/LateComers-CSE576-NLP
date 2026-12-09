@@ -171,3 +171,13 @@ Two system-level examples from the P1 attack run. Example 3 was chosen by hand b
 - Diagnosed D1's clean flags (`scripts/d1_diagnostics.py`): found two defects in the shared data (headerless tables, dash artifacts) and 5 `consistent_cell` edits that do not keep their table consistent, and measured the clean-accuracy cost of using D1 as a filter.
 - Implemented rule-based question-type labels for all 200 questions and hand-checked 30 (28 of 30 agree, kappa 0.85); implemented the stealth pilot selection and statistics.
 - Implemented the Gap 1 stage analysis (`src/analysis/funnel.py`, `scripts/gap1_analysis.py`, shared with Disha) and analysed Aarya's attack runs: ASR with and without the D1 filter, ASR by question type, the poisoned versus clean retrieval comparison, and the run-noise check on identical pages.
+
+## Dec 8 update: Gap 1 defenses under the insertion-only threat model
+
+Full section: `report/p3_gap1_insertion_final.md`; tables: `results/gap1/defense_v2/tables.md`.
+
+- Integrated the frozen D1 answer gate (AG-0.1) and D2-0.1 cross-evidence verification onto the current main, with hash checks, and fixed the Windows UTF-8 fixture read in `tests/test_p3_d1.py` and `scripts/run_d1.py`.
+- Built the CPU replay of every post-generation defense (D1 answer gate, D2 primary and weak, overlap disclosure) on the team's coexistence run: opaque identifiers from one permutation over the whole collection, per-attack isolation, leakage and identifier-invariance tests, byte-identical reruns (`scripts/p3_gap1_defense_replay.py`, `tests/test_p3_defense_replay.py`).
+- Wrote the report tables with question-clustered paired statistics for all 80 attack instances and the 59 distinct attacks (`scripts/p3_gap1_tables.py`).
+- Measured result: insertion gives 12/80 target answers (9 joint with outranking); the D1 answer gate suppresses 2 targets for 1 correct answer lost; D2 suppresses 3 targets but withholds 13 correct answers, because under insertion it cannot tell the forged copy from the original; overlap disclosure suppresses 9/12 targets but discloses in 64/80 attacked queries, and costs nothing on clean questions.
+- Prepared the final GPU jobs (`scripts/p3_coexist_eval.py`, `notebooks/p3_final_gpu.ipynb`): D1 filter on the 27 changed contexts, identical-copy insertion control, determinism probe, and retrieval-score recomputation that separates strict wins, losses and ties.
