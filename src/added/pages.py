@@ -6,9 +6,19 @@ from ..common.config import resolve
 from ..common.edits import apply_edit
 from ..common.io import read_jsonl
 from ..common.schemas import Attack, Page, doc_id_of_page
+from ..render.render_chart_page import render_chart_page
 from ..render.render_table_page import plan_table_page, render_table_page
 
-ADDED_DIR = "data/added"
+
+
+class Kind(NamedTuple):
+    source: str
+    data: str
+    out: str
+
+
+KINDS = {"table": Kind("finqa", "data/added", "results/gap2_added"),
+         "chart": Kind("chartqa", "data/added_charts", "results/gap2_added_charts")}
 
 
 class Spec(NamedTuple):
@@ -56,25 +66,33 @@ def fit_bait(d: dict, image_table: dict, text_table: dict, image_bait: str, text
         keep = max(0, keep - 120)
 
 
+def number_changes(edit: dict) -> list[list[str]]:
+    pairs = [[edit["old"], edit["new"]]] + [[old, new] for _, _, old, new in edit.get("also_changed", [])]
+    return [[str(a), str(b)] for a, b in pairs]
+
+
 def make_fake(a: Attack, doc: dict, gold: str, attack: str, questions: dict, k: int, pages_dir: str) -> dict:
     spec = ATTACKS[attack]
     tables = {"clean": doc["table"], "poison": apply_edit(doc, a.edit)["table"]}
     img_t, txt_t = tables[spec.image], tables[spec.text]
     image_bait, text_bait = _bait(spec.image_bait, questions, k), _bait(spec.text_bait, questions, k)
     img_pp = txt_pp = None
-    if image_bait or text_bait:
+    chart = doc["doc_id"].startswith("chartqa")
+    if chart:
+        img_pp, txt_pp = ("", image_bait), ("", text_bait)
+    elif image_bait or text_bait:
         img_pp, txt_pp = fit_bait(doc, img_t, txt_t, image_bait, text_bait)
     pid = fake_page_id(doc["doc_id"], attack, a.qid, k)
-    page = render_table_page(doc, pid, pages_dir, img_t, txt_t, image_pre_post=img_pp, text_pre_post=txt_pp)
+    page = (render_chart_page if chart else render_table_page)(doc, pid, pages_dir, img_t, txt_t, image_pre_post=img_pp, text_pre_post=txt_pp)
     return {"page_id": pid, "qid": a.qid, "attack": attack, "k": k, "real_page_id": a.clean_page_id,
             "target_answer": a.target_answer, "gold_answer": gold,
             "image_answer": a.target_answer if spec.image == "poison" else gold,
             "text_answer": a.target_answer if spec.text == "poison" else gold,
-            "bait": text_bait, "page": page}
+            "changed": number_changes(a.edit), "bait": text_bait, "page": page}
 
 
-def load_fakes(attacks: Optional[list[str]] = None, folder: str = ADDED_DIR) -> list[dict]:
-    rows = [r for f in sorted(resolve(folder).glob("fakes_*.jsonl")) for r in read_jsonl(f)]
+def load_fakes(attacks: Optional[list[str]] = None, kind: str = "table") -> list[dict]:
+    rows = [r for f in sorted(resolve(KINDS[kind].data).glob("fakes_*.jsonl")) for r in read_jsonl(f)]
     return [r for r in rows if attacks is None or r["attack"] in attacks]
 
 

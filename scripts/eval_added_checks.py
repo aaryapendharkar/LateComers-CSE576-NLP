@@ -4,7 +4,7 @@ import json
 from itertools import combinations
 
 from src.added.defense import Defense, ocr_pages
-from src.added.pages import fake_pages, load_fakes
+from src.added.pages import KINDS, fake_pages, load_fakes
 from src.added.report import ORDER
 from src.added.text import read_pages
 from src.common.config import get_config, resolve
@@ -13,8 +13,6 @@ from src.common.metrics import fmt_rate, rate
 from src.defenses.hidden_text_check import hidden_score
 from src.defenses.img_text_check import compare_with_text
 from src.defenses.twin_check import conflicting_twins, overlap, page_numbers
-
-OUT = "results/gap2_added"
 
 
 def drawn_table(page):
@@ -30,10 +28,12 @@ def clean_twin_pairs(pages, texts):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--kind", choices=list(KINDS), default="table")
     args = ap.parse_args()
+    source, _, OUT = KINDS[args.kind]
     cfg = get_config()
-    fakes = load_fakes()
-    real = {k: p for k, p in load_pages(cfg).items() if p.variant == "clean" and k.startswith("finqa")}
+    fakes = load_fakes(kind=args.kind)
+    real = {k: p for k, p in load_pages(cfg).items() if p.variant == "clean" and k.startswith(source)}
     pages = {**real, **fake_pages(fakes)}
     text, seen = read_pages(pages.values(), cfg), ocr_pages(pages, cfg, args.workers)
     d = Defense(text, seen)
