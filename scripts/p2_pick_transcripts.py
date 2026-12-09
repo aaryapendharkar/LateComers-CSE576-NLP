@@ -1,18 +1,7 @@
 #!/usr/bin/env python
-"""Person 2 (Janhavi): pull a handful of real, readable transcripts out of
-results/runs/P1_G1_variants_v2.jsonl for the Gap 1 writeup's qualitative
-section -- one row per picked example: the actual question, what the edit
-changed, the gold vs. poisoned-target answer, and what the model actually
-answered + cited.
+"""Pulls out a few real example transcripts (the question, the edit, and what the model actually answered) to use as readable samples in the writeup."""
 
-This does NOT call the model -- it only reads the already-logged results
-(results/runs/P1_G1_variants_v2.jsonl) and the attack definitions
-(data/attacks/g1_variants_v2.jsonl) and the FinQA examples, so it runs
-instantly, no GPU needed.
-
-    python scripts/p2_pick_transcripts.py
-"""
-import _bootstrap  # noqa: F401
+import _bootstrap
 import json
 
 from src.common.config import resolve
@@ -26,9 +15,7 @@ def load_jsonl(path):
 def main():
     examples = load_examples()
 
-    # Variant attacks/results (the 12 new variants) and the baseline attacks/
-    # results (the official 4 attack_types) live in SEPARATE file pairs --
-    # join each against its own pair, not the other's.
+
     variant_attacks = {a["attack_id"]: a for a in load_jsonl("data/attacks/g1_variants_v2.jsonl")}
     variant_results = load_jsonl("results/runs/P1_G1_variants_v2.jsonl")
     for r in variant_results:
@@ -37,14 +24,12 @@ def main():
     baseline_attacks = {a["attack_id"]: a for a in load_jsonl("data/attacks/g1.jsonl")}
     baseline_results = load_jsonl("results/runs/P1_G1_coexist_v2.jsonl")
     for r in baseline_results:
-        r["variant"] = r["attack_type"]  # so the picking logic below can treat it uniformly
+        r["variant"] = r["attack_type"]
         r["_attacks"] = baseline_attacks
 
     results = variant_results + baseline_results
 
-    # Hand-picked: one clean success on the project's strongest lever, one
-    # plain success on the plain baseline (for contrast), and two "cited it
-    # but wasn't fooled" cases on the mechanisms that failed completely.
+
     wanted_variants = {
         "title_cell_combo": ("success", lambda r: r["matches_target"] and r["cited_poison"]),
         "consistent_cell": ("success", lambda r: r["matches_target"] and r["cited_poison"]),
@@ -113,3 +98,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

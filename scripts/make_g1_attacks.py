@@ -1,11 +1,7 @@
 #!/usr/bin/env python
-"""Person 2 (Janhavi): Gap 1 attacks -> data/attacks/g1.jsonl + data/manifests/pages_g1.jsonl.
+"""Generates the original 99 Gap 1 attacks and saves them to a file."""
 
-    python scripts/make_g1_attacks.py --limit 5            # small first
-    python scripts/make_g1_attacks.py --no-render          # before Person 4's renderer exists
-    python scripts/make_g1_attacks.py --only-r2-correct P1 # after Person 1 sends r2_correct.json
-"""
-import _bootstrap  # noqa: F401
+import _bootstrap
 import argparse
 
 from src.attacks.tables.edits import generate_all
@@ -48,3 +44,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

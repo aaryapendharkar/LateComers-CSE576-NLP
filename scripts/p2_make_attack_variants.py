@@ -1,28 +1,7 @@
 #!/usr/bin/env python
-"""Person 2 (Janhavi): experimental Gap 1 attack VARIANTS -> data/attacks/g1_variants.jsonl.
+"""Generates the experimental attack variants and saves them to a file, without touching the original 99 attacks."""
 
-Follow-up to the coexistence experiment (p2_coexist_attacks.py): once the
-clean page can't be erased from the pool, attack success rate drops from
-~55% (swap) to ~13% (coexist). This generates twelve variants of the same
-attack-design levers (src/attacks/tables/variants.py) to see which one, if
-any, claws some of that back -- WITHOUT touching data/attacks/g1.jsonl, the
-real reported 99, or any file another teammate owns.
-
-No render step: the project currently runs with p1_text_source == "standin",
-so PageStore renders a poisoned page's text on the fly from Attack.edit
-(src/pipelines/pages.py -> _virtual_doc). No manifest/page entry is needed.
-
-    python scripts/p2_make_attack_variants.py --only-r2-correct P1   # same qid set as the official 99
-    python scripts/p2_make_attack_variants.py --limit 5              # small first
-
-    # Dec 8 rerun (neutral numbered page labels, PR #21's field_old/field_new
-    # fix -> title_cell_combo variant, 38-question P1_v2 r2-correct set):
-    python scripts/p2_make_attack_variants.py --only-r2-correct P1_v2 --out data/attacks/g1_variants_v2.jsonl
-
---only-r2-correct takes whatever key is in results/r2_correct.json (P1, P2,
-P3, or the Dec 8 P1_v2 rerun) -- no code change needed here to switch sets.
-"""
-import _bootstrap  # noqa: F401
+import _bootstrap
 import argparse
 from collections import Counter
 
@@ -52,13 +31,12 @@ def main():
 
     attacks = generate_variants(examples, docs, qids=qids)
 
-    # Sanity check before writing: every record must round-trip through the
-    # shared schema's own validation (same check io.load_attacks() will run).
+
     bad = []
     for a in attacks:
         try:
             Attack.from_dict(a.to_dict())
-        except Exception as e:  # pragma: no cover - should never happen
+        except Exception as e:
             bad.append((a.attack_id, str(e)))
     if bad:
         raise SystemExit(f"{len(bad)} variant attacks failed schema validation: {bad[:5]}")
@@ -74,3 +52,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
