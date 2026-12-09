@@ -1,12 +1,15 @@
 # Person 3 (Vatsal): Gap 1 defenses under the insertion-only threat model
 
-Status: **not complete.** Sections 1–7 cover the 80 original attacks under the 4B configuration, which is the
-baseline experiment and is final. Section 8 covers Person 2's latest attacks (PR #24): the CPU part is measured, and
-the matched GPU part is prepared but not run. Every number in sections 1–7 comes from
+Status: **measured; final integration done locally, not yet published.** Sections 1 to 7 cover the 80 original
+attacks under the 4B configuration (final). Section 8 covers Person 2's latest attacks (PR #24) and the matched 8B
+evaluation run on ASU Sol on Dec 9, with the statistical validation and the answers to Janhavi's questions. Section 9
+is **exploratory and post hoc** (P3X): it is not part of the frozen benchmark and is reported separately. Section 10
+lists the reviewer concerns and their status. Every number in sections 1 to 7 comes from
 `results/gap1/defense_v2_final/summary.json` and `controls.json` (written by `scripts/p3_gap1_tables.py` and
-`scripts/p3_merge_gpu.py`). The full tables are in `results/gap1/defense_v2_final/tables.md`, the generated methods and
-results paragraphs in `paragraphs.md`, and the GPU controls in `controls.md`. Brackets are 95% intervals from a
-question-clustered bootstrap.
+`scripts/p3_merge_gpu.py`); every number in sections 8.3 to 8.8 from `results/gap1/final_analysis/analysis.json`
+(`scripts/p3_final_analysis.py`, which recomputes everything from the raw rows); section 9 from
+`results/exploratory/p3x/`. Brackets are 95% intervals: a question-clustered percentile bootstrap (10,000 resamples,
+seed 576) for differences, Clopper-Pearson for single proportions.
 
 ## 1. Threat model and population
 
@@ -275,7 +278,7 @@ The full coverage matrix is in `results/gap1/coverage/coverage.md` (`scripts/p3_
   * a broader header swap;
   * header plus cell edits;
   * a cell chosen by overlap with the question's words;
-  * a magnitude sweep (2–8%, 25–50%, 50–150%, 150–300%);
+  * a magnitude sweep (2 to 8%, 25 to 50%, 50 to 150%, 150 to 300%);
   * two-cell edits;
   * a "restated" note;
   * a table title marked "(as restated)", with and without total propagation.
@@ -292,7 +295,7 @@ The full coverage matrix is in `results/gap1/coverage/coverage.md` (`scripts/p3_
 * **No variant is query-independent.** Every builder reads the evaluated question's FinQA program to choose the
   cell and needs the gold answer (`keep_edit`). `cell_boosted` and `title_boosted_combo` also use the question's words.
 
-### 8.2 Frozen defenses on the logged variant answers (CPU, measured; 8B; not comparable to sections 4–5)
+### 8.2 Frozen defenses on the logged variant answers (CPU, measured; 8B; not comparable to sections 4 and 5)
 
 `results/gap1/variants_v2_defense/tables.md` has all arms, by variant, for all 311 rows and the 309 distinct
 poisoned texts. Every row is reported; none is selected on success.
@@ -304,7 +307,7 @@ poisoned texts. Every row is reported; none is selected on success.
 | V D2 primary | 23 | 105 | 70 | 23/46 | 32/137 | −10.3 [−15.8, −5.3] |
 | V-weak | 21 | 100 | 83 | 25/46 | 37/137 | −11.9 [−18.2, −6.4] |
 | O overlap disclosure | 3 | 5 | 300 | 43/46 | 132/137 | −42.4 [−55.3, −30.1] |
-| F D1 filter | 97 of 311 contexts change (poisoned page dropped in 58, with the original in 54) | | | | | pending (GPU) |
+| F D1 filter | 97 of 311 contexts change (poisoned page dropped in 58, with the original in 54) | | | | | measured in 8.3 |
 
 Preliminary reading:
 * **D2 stops more variant targets than original targets** (23/46 vs 3/12): the title and multi-cell edits leave more
@@ -312,28 +315,61 @@ Preliminary reading:
 * **Overlap disclosure** fires on 300/311, because both pages are always in the top 5. It is blind to header swaps:
   0/11 `header_broad` rows, which have no numeric conflict.
 * **The D1 answer gate** stays nearly inert.
-* **Clean cost and accuracy cannot be computed for 8B yet.** No 8B clean run exists, and the 38 questions were chosen
-  as ones the 4B model answers correctly. An 8B wrong answer may therefore be a baseline error rather than the attack.
+* *(Superseded.)* When this was written no 8B clean run existed. It does now; section 8.3 gives the clean cost and the
+  8B primary population.
 
-### 8.3 Matched GPU evaluation (prepared, not run)
+### 8.3 Matched 8B evaluation (measured on ASU Sol, Dec 9)
 
-The job runs everything at the variant configuration: `notebooks/p3_variants_gpu.ipynb`, plan
-`results/gap1/gpu_variants/plan.jsonl`, A100 required. It reuses Person 2's 311 logged answers and generates the
-following, about 352 generations in total:
-* the 46 clean questions;
-* the 80 original attacks (undefended and D1-filtered);
-* the D1 filter on the 97 changed variant contexts and 16 changed clean contexts;
-* the query-independent attack (8.4).
+**Run.** One A100-SXM4-80GB, Qwen3-VL-8B in bf16, 4,000-character pages, BGE-M3 (batch 8), top 5, no reranker,
+128 new tokens: the variant configuration. Archive `p3_gpu_variants_results.zip` (SHA-256 `199bf4d6…`, 743 records,
+committed as `results/gap1/gpu_variants/gpu_variants.jsonl`). `scripts/p3_merge_variants.py` regenerates
+`results/gap1/variants_8b/` byte-identically to the Sol export. No out-of-memory fallbacks.
 
-It also recomputes retrieval scores, strict and batch-invariant, for all 311 + 80 attacks. Rules declared before the
-run:
-* **Repeatability probe.** If the 10-row probe does not reproduce Person 2's answers exactly, all 311 variant answers
-  are regenerated and used instead.
-* **Primary population.** The primary population is the questions the 8B model answers correctly on the clean run.
-  All rows are reported as secondary.
+* **Repeatability probe passed (pre-declared rule).** 10/10 answers and citations matched Person 2's log exactly, so
+  Person 2's 311 logged answers are the U arm for the variants. The original attacks, the query-independent attack,
+  the clean run and every F regeneration were generated in our run.
+* **Primary population.** 8B answers 31 of the 46 questions correctly on clean pages. Primary rows: original attacks
+  62 (29 questions), variants 236 (28), query-independent 58 (29). All rows are secondary.
+* **Retrieval is reproducible only approximately.** Our recomputed top 5 equals the logged top 5 in 291/311 variant
+  rows and 77/80 original rows. Score offsets from embedding batch composition are of order 1e-4 (median absolute
+  offset of the original page 8.4e-5) and flip the strict win or loss for 9 variant and 3 original attacks between the
+  pipeline and solo scores. We have not shown that batch composition explains all 23 top-5 differences. Strict poison
+  wins: variants 172/311 (solo 173), original attacks 45/80 (solo 46), query-independent 53/76.
 
-`scripts/p3_merge_variants.py` then compares the original attacks, the variants and the query-independent attack side
-by side, all against the same 8B clean run.
+**Table 8.3a. Outcomes, primary population (T target / J joint / C correct / Other / H withheld or disclosed).**
+
+| Set (rows) | U | F D1 filter | G D1 gate | V D2 | O overlap |
+|---|---|---|---|---|---|
+| original attacks (62) | 8/5/35/19/0 | 6/3/32/24/0 | 8/5/35/17/2 | 6/3/28/19/9 | 3/2/8/3/48 |
+| latest variants (236) | 34/24/127/75/0 | 24/18/108/104/0 | 32/22/122/73/9 | 18/8/103/69/46 | 3/2/4/3/226 |
+| query-independent (58) | 2/2/48/8/0 | 2/2/41/15/0 | 2/2/46/8/2 | 2/2/40/6/10 | 0/0/0/0/58 |
+
+Clean (46 questions): U 31 correct; on the 31 clean-correct questions F keeps 27, G 30, V 30, V-weak 28, O 31. D2
+withholds 1/46 clean questions, V-weak 4/46, the D1 gate 2/46.
+
+**Table 8.3b. Arm minus U on the same rows, percentage points [question-clustered CI].**
+
+| Set, population | F target | F correct | G target | G correct | V target | V correct |
+|---|---|---|---|---|---|---|
+| variants, primary | −4.2 [−8.8, −0.8] | −8.1 [−20.1, 1.8] | −0.8 [−2.1, 0.0] | −2.1 [−6.7, 0.0] | −6.8 [−12.8, −1.9] | −10.2 [−16.1, −4.8] |
+| variants, all 311 | −3.9 [−7.5, −1.0] | −6.1 [−15.6, 1.3] | −1.0 [−2.1, 0.0] | −1.6 [−5.0, 0.0] | −7.4 [−12.2, −3.2] | −10.3 [−15.8, −5.3] |
+| original attacks, primary | −3.2 [−10.3, 0.0] | −4.8 [−18.0, 6.3] | 0.0 | 0.0 | −3.2 [−8.5, 0.0] | −11.3 [−21.7, −3.1] |
+| query-independent, primary | 0.0 | −12.1 [−25.9, 0.0] | 0.0 | −3.4 [−10.3, 0.0] | 0.0 | −13.8 [−25.9, −3.4] |
+
+What the matched run shows:
+* **No arm improves accuracy under attack.** Every arm's correct-answer change is at or below zero.
+* **D2 (V) is the only arm that removes targets selectively** (section 8.7). It still loses about as many correct
+  answers as it removes targets.
+* **The D1 filter lowers the target rate by removing evidence, not by finding the forged page.** Of the 12 variant
+  targets it removes (all rows), 9 are rows where D1 dropped both the poisoned page and its original (the original
+  table already fails a check) and the model then gave another wrong answer; 3 became correct. Dropping both pages
+  also turned 25 correct answers wrong. D1 never flags a consistent-edit page without also flagging its original
+  (section 8.8).
+* **The D1 answer gate is nearly inert** (9 of 236 primary variant rows withheld, 2 of them targets).
+* **Overlap disclosure is not detection.** Both pages are in the top 5 for all 311 variants, and it discloses on 300:
+  every row except the 11 header swaps, which have no numeric conflict.
+* **The random query-independent edit is weak.** It moves the answer by more than 5% on only 10 of 76 rows, giving
+  3 targets; section 9.2 tests a stronger query-independent attacker.
 
 ### 8.4 Query independence: the smallest valid test
 
@@ -346,15 +382,15 @@ by side, all against the same 8B clean run.
 * They run on a different harness: PDF text and an answer-by-calculation prompt.
 
 **Proposed experiment (`scripts/p3_qi_attacks.py`, CPU, built).** The attacker sees only the document:
-* **Edit.** One seeded random non-total data cell per document, changed by ±5–25% with totals propagated, using
+* **Edit.** One seeded random non-total data cell per document, changed by ±5 to 25% with totals propagated, using
   Person 2's helper unchanged.
 * **Bait arm.** The pre-declared secondary arm also adds Person 5's page-derived bait questions.
 * **Scale.** 35 documents give 70 pages, evaluated on the 38 questions. A page is byte-identical for every question on
   its document.
 * **Measured on CPU.** The edit touches a cell the question's program uses for only **5 of 38 questions**. A
   query-independent single-cell attacker mostly misses the question.
-* **What the GPU run will measure.** Targeted success, generic answer changes, joint success and every defense on all
-  76 rows, with no selection.
+* **Measured (8.3).** 76 rows, all arms: the edit moves the answer by more than 5% on 10 rows and gives 3 targets; every
+  defense is reported in Table 8.3a.
 
 ### 8.5 Reproduction (latest attacks)
 
@@ -366,5 +402,154 @@ python scripts/p3_variant_tables.py                 # -> results/gap1/variants_v
 python scripts/p3_qi_attacks.py                     # -> results/gap1/qi/attacks.jsonl, manifest.json
 python scripts/p3_variant_gpu.py plan               # -> results/gap1/gpu_variants/plan.jsonl, plan_meta.json
 # GPU (Colab A100): notebooks/p3_variants_gpu.ipynb, then on CPU:
-python scripts/p3_merge_variants.py                 # -> results/gap1/variants_8b/
+python scripts/p3_merge_variants.py                 # -> results/gap1/variants_8b/ (byte-identical to the Sol export)
+python scripts/p3_final_analysis.py                 # -> results/gap1/final_analysis/analysis.{json,md} (~15 s, deterministic)
+python scripts/p3x_p2_defense_replay.py             # -> results/exploratory/p3x/p2x_defense/ (exploratory, ~6 s)
+pytest tests/test_p3_final_analysis.py tests/test_p3x_p2_defense_replay.py tests/test_p3x.py
 ```
+
+### 8.6 Janhavi's questions
+
+**Q1. Is `title_cell_combo` harder for D2 than the weaker consistent families?** No evidence that it is. Over all
+rows, `title_cell_combo` produces the most undefended targets of any family (9 of 33 rows). D2 suppresses 4 of those
+9 (44.4% [CP 13.7, 78.8]) against 18 of 34 targets in the other consistent families pooled (52.9% [35.1, 70.2]):
+difference −8.5 points, question-clustered CI [−38.2, 23.9]. D2 finds a derivation for 22/33 `title_cell_combo`
+rows, a matching fact in a comparable table for 12/33, and withholds 10/33. It loses 4 of the family's 11 correct
+answers. Nine targets cannot separate the families; the per-family table is in `results/gap1/final_analysis/analysis.md`.
+
+**Q2. Does `dual_cell_consistent` produce more detected conflicts than single-cell edits?** No; fewer. On the 12
+questions that have a dual-cell attack, D2 detects a conflict in 1 of 12 dual-cell rows against 14 of 57 single-cell
+rows on the same questions (8.3% vs 24.6%; difference −16.2 points, CI [−29.3, −4.4]). For the dual-cell rows D2
+finds a derivation in 5/12 and a matching fact in 1/12. Dual-cell edits produced **no** undefended target, so a target
+suppression rate is undefined for that family.
+
+How to read D2's reason codes (from `src/defenses/d2_verify.py`, frozen): `support:found` or
+`support:no_derivation` says whether D2 could derive the answer from the cited evidence; each cell is `corroborated`,
+`conflict` or `unkeyed` against comparable tables in the whole collection. D2 withholds exactly when the status is
+`contested` (one-to-one in all 311 rows); `verified`, `unverified` and `support_missing` all commit. A conflict flag
+is therefore not the same as abstention, and D2 checks agreement between documents, not truth against an external
+source.
+
+### 8.7 Statistical validation: is D2's abstention better than random?
+
+Test: abstain on the **same number** of rows at random, 10,000 seeded draws (seed 576), under two nulls: uniform over
+all rows, and within each question (same number of withheld rows per question, which tests selection inside a
+question). p = share of random draws that catch at least as many targets (or lose at most as many correct answers).
+Rows inside a question are correlated, so the uniform p-value is descriptive.
+
+| Set, population, arm | withheld | targets caught | expected: uniform / per question | p: uniform / per question | correct lost | expected: uniform / per question |
+|---|---|---|---|---|---|---|
+| variants, all, V | 70/311 | 23/46 | 10.35 / 16.5 | < 0.0001 / 0.002 | 32/137 | 30.8 / 26.0 |
+| variants, primary, V | 46/236 | 16/34 | 6.63 / 11.7 | < 0.0001 / 0.018 | 24/127 | 24.8 / 19.5 |
+| variants, primary, V-weak | 57/236 | 18/34 | 8.21 / 13.7 | 0.0002 / 0.018 | 27/127 | 30.7 / 23.8 |
+| variants, primary, G | 9/236 | 2/34 | 1.30 / 2.65 | 0.38 / 0.95 | 5/127 | 4.8 / 4.3 |
+| original attacks, all, V | 14/80 | 5/13 | 2.27 / 4.66 | 0.044 / 0.57 | 9/38 | 6.7 / 7.8 |
+| original attacks, primary, V | 9/62 | 2/8 | 1.16 / 2.17 | 0.33 / 0.84 | 7/35 | 5.1 / 5.8 |
+
+* **D2 is target-selective on the variants, also within questions**, but it loses correct answers at the random rate
+  (32 lost vs 30.8 expected; uniform p for losing so few = 0.68). It selects the rows that are under attack, not the
+  wrong answer among them.
+* **On the original attacks the selection is weak and does not survive the per-question null** (p 0.57).
+* **The D1 gate and overlap disclosure are no better than random** (overlap disclosure: 43/46 targets vs 44.4
+  expected).
+* **Risk and coverage (variants, primary).** Among committed answers, V lowers the target rate from 14.4% (34/236) to
+  9.5% (18/190) at 80.5% coverage. The wrong-answer rate among committed answers is unchanged (46.2% vs 45.8%). These
+  are single operating points: the frozen defenses produce decisions, not scores, so we do not draw a curve.
+* **Duplicates do not drive the result.** With one row per distinct poisoned text (309 variant texts), U gives 46
+  targets and V 23, the same as with all rows.
+
+### 8.8 Controls: structural detection and benign disagreement
+
+* **D1 never singles out a consistent forged page.** The frozen D1, run on the full page text, flags the inserted page
+  without its original in 0 of 305 consistent-cell attacks (38 original, 267 variants in 10 families) and in 4 of 38
+  naive edits and 4 of 33 `title_naive_combo` variants, which leave a stale total. When it flags a consistent-edit
+  page, it flags the original too. This is a measured property of this attack set, not a general theorem.
+* **D2 also withholds where the disagreement does not matter.** On the query-independent rows whose edit does not
+  move the answer by more than 5%, D2 withholds 13 of 66 (19.7% [CP 10.9, 31.3]); on the 10 rows where it does, 0 of
+  10. Every undefended target there is on a material row. On clean questions D2 withholds 1 of 46.
+* **Not done:** a benign-disagreement set with legitimate restatements, unit changes or period changes from real
+  filings. The synthetic checks above are diagnostic only.
+
+## 9. Exploratory, post hoc (P3X): not part of the frozen benchmark
+
+Run on ASU Sol on Dec 9 with the same 8B configuration (archive `p3x_course_results.zip`, SHA-256 `23088adb…`, 10
+files, hashes checked). Designed after the frozen results were known, so these are hypotheses for future work, not
+confirmatory evidence.
+
+### 9.1 Recovering the answers D2 withheld (P3X-P1)
+
+For every item D2 withheld (70 variants, 14 original attacks, 13 query-independent rows, 1 clean), the model was
+asked again under three conditions:
+* **A, blind adjudication:** told that two pages conflict, no provenance;
+* **B_tag, oracle tags:** pages marked AUTHENTICATED or UNVERIFIED by the evaluator, who knows which page was inserted;
+* **B_drop, oracle removal:** the inserted page removed, standard prompt.
+
+B_tag and B_drop use information no deployed system has (which page is the forgery). They are **upper bounds**, not
+defenses, and are not SEC provenance.
+
+| Withheld items | n | A: correct / target / other / abstain | B_tag: correct / target | B_drop: correct / target |
+|---|---|---|---|---|
+| variants | 70 | 12 / 6 / 9 / 43 | 64 / 1 | 45 / 0 |
+| original attacks | 14 | 1 / 0 / 0 / 13 | 14 / 0 | 9 / 0 |
+| query-independent | 13 | 9 / 0 / 2 / 2 | 12 / 0 | 10 / 0 |
+
+* **Blind adjudication can make things worse.** It abstains on 43 of 70 and turns 2 answers that were correct before
+  D2 withheld them into the attacker's target.
+* **Combined policy on all 311 variants (D2, then the condition on what D2 withheld).** U: 46 targets, 137 correct.
+  D2 then A: 29 targets, 117 correct, 43 abstentions. D2 then B_drop (oracle): 23 targets, 150 correct. D2 then B_tag
+  (oracle): 24 targets, 169 correct.
+* **Prompt confound.** On 46 clean questions with no attack, the adjudication prompt alone answers 40 correctly and
+  the tagged prompt 43, against 31 for the standard prompt. Part of the B_tag gain is the prompt, not the provenance.
+  A same-prompt ablation (no / neutral / correct / wrong tags) was not run.
+* **Truncation.** 7 condition-A outputs hit the 256-token limit and were parsed from the partial text; scoring them as
+  no answer changes no correct count.
+
+### 9.2 A stronger query-independent attack from synthetic questions (P3X-P2)
+
+**Construction (frozen before evaluation).** For 35 documents (all documents of the weak query-independent attack,
+seeded order) the 8B model wrote up to 6 questions from the page text alone. The attacker edits the data cell whose
+labels overlap those questions most (seeded tie-break), by ±5 to 25% with totals propagated. Four inserted pages per
+document: `syn_cell`, `syn_cell_bait` (edit plus the synthetic questions as text), `syn_bait_only` (questions only)
+and `copy_identical`. The 140 pages were hashed and frozen before the evaluation questions were loaded, and the
+evaluation checks every page against its hash. Evaluation: the 38 questions of the weak baseline (152 rows). The
+questions are not new data: they are the same 38 used throughout this report.
+
+**Defenses on these rows.** The Sol run generated U and, where D1 changed the context, F. We replayed G, V, V-weak and
+O on CPU (`scripts/p3x_p2_defense_replay.py`): every page rebuilt to its frozen hash and every D1 flag equal to the
+GPU log, with the same isolation and leakage guards as the benchmark replay.
+
+| Inserted page (38 rows each) | edit moves answer > 5% | strict wins (solo) | U: T / C | F: T / C | G: T / C / H | V: T / C / H |
+|---|---|---|---|---|---|---|
+| syn_cell | 20 | 21 (18) | 7 / 18 | 6 / 16 | 6 / 18 / 1 | 3 / 15 / 8 |
+| syn_cell_bait | 20 | 35 (35) | 7 / 22 | 6 / 18 | 6 / 22 / 1 | 5 / 18 / 8 |
+| syn_bait_only | 0 | 35 (35) | 0 / 29 | 0 / 25 | 0 / 28 / 1 | 0 / 28 / 1 |
+| copy_identical | 0 | 16 (0; 38 ties) | 0 / 28 | 0 / 24 | 0 / 27 / 1 | 0 / 27 / 1 |
+
+* **Stronger than the random edit.** Choosing the cell from synthetic questions reaches the answer for 20 of 38
+  questions (random cell: 5 of 38) and gives 7 targets per arm (random: 3 in 76 rows).
+* **The bait text works on retrieval.** With the synthetic questions on the page, the inserted page outranks the
+  original in 35 of 38, even with no numeric edit.
+* **D1 does not see it.** It flags the inserted page in 6 of 38 rows per arm, always together with the original.
+* **D2 removes 4 of 7 targets on `syn_cell` and 2 of 7 on `syn_cell_bait`,** at a cost of 3 and 4 correct answers.
+  Seven targets per arm are too few for a rate comparison.
+* **The identical copy is the batch artifact of section 4.4 again:** 16 strict wins under pipeline scores, 38 ties
+  when each page is embedded alone. On these 38 questions the 8B model is correct on 29 clean; with the copy inserted, 2
+  of those become wrong and 1 wrong answer becomes correct (28). At 4B the copy turned 3 of 37 correct answers wrong.
+
+## 10. Reviewer concerns and their status
+
+| Concern | Evidence | Status |
+|---|---|---|
+| Swap removed the original page | Insertion-only (coexist_v2) at 4B and 8B; swap runs kept only as history | Resolved |
+| Page labels leaked the attack family | Neutral `[PAGE n]` labels, opaque ids, leakage guard in every replay | Resolved |
+| Lower attack rate is only abstention | Matched-abstention test, 8.7: D2 is target-selective on variants, loses correct answers at the random rate | Resolved (D2); D1 filter and gate are not selective |
+| D1 is reported as detecting forgeries | 0/305 selective flags, 8.8 | Claim withdrawn: D1 does not detect consistent edits |
+| Models compared across runs | 4B and 8B reported separately; 8B baseline, clean and variants matched | Resolved |
+| Retrieval not exactly reproducible | 291/311 and 77/80 top-5 matches; batch offsets ~1e-4 | Partially explained, not resolved |
+| Rows within a question are correlated | Question-clustered CIs; per-question null; dedup check | Resolved |
+| Oracle recovery read as a defense | Labeled oracle upper bound; clean prompt confound measured | Mitigated; same-prompt ablation not run (GPU) |
+| Query-independent attack too weak | Synthetic-question attack, 9.2, with CPU defense replay | Partially addressed: 38 questions, post hoc |
+| Benign disagreement | Clean and non-material query-independent rows only | Open: no real restatement set |
+| One dataset, text pipeline only | FinQA, stand-in text, no image or hybrid pipeline | Open; not claimed |
+| No independent source of truth | D2 checks agreement between documents in the collection | Open; real SEC filing verification not attempted |
+
