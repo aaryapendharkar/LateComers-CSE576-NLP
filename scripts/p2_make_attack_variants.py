@@ -3,7 +3,7 @@
 
 Follow-up to the coexistence experiment (p2_coexist_attacks.py): once the
 clean page can't be erased from the pool, attack success rate drops from
-~55% (swap) to ~13% (coexist). This generates four variants of the same
+~55% (swap) to ~13% (coexist). This generates six variants of the same
 attack-design levers (src/attacks/tables/variants.py) to see which one, if
 any, claws some of that back -- WITHOUT touching data/attacks/g1.jsonl, the
 real reported 99, or any file another teammate owns.
@@ -14,6 +14,13 @@ so PageStore renders a poisoned page's text on the fly from Attack.edit
 
     python scripts/p2_make_attack_variants.py --only-r2-correct P1   # same qid set as the official 99
     python scripts/p2_make_attack_variants.py --limit 5              # small first
+
+    # Dec 8 rerun (neutral numbered page labels, PR #21's field_old/field_new
+    # fix -> title_cell_combo variant, 38-question P1_v2 r2-correct set):
+    python scripts/p2_make_attack_variants.py --only-r2-correct P1_v2 --out data/attacks/g1_variants_v2.jsonl
+
+--only-r2-correct takes whatever key is in results/r2_correct.json (P1, P2,
+P3, or the Dec 8 P1_v2 rerun) -- no code change needed here to switch sets.
 """
 import _bootstrap  # noqa: F401
 import argparse
