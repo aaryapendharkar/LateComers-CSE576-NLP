@@ -192,3 +192,11 @@ Full section: `report/p3_gap1_insertion_final.md`; tables: `results/gap1/defense
 - Traced the identical-copy anomaly (a byte-identical copy beat its original 28–8) to a numerical artifact. The clean collection is embedded in padded fp16 batches while an inserted page is embedded alone. Embedded one at a time, the two pages tie in 38/38 cases. The artifact changes one attack's outcome (q0172).
 - Identical-copy generation: inserting a harmless duplicate made 3 of 37 previously correct answers wrong. One OOM-fallback generation is excluded.
 - Added validation to the merge (duplicate items, environment, OOM-fallback rows, batch-composition diagnostics) and a transition table for the filter, with tests.
+
+## Dec 9 update (2): Person 2's latest attacks
+
+- Checked defense coverage against Person 2's PR #24. The 80-attack benchmark covered only the original four attack types; none of the 311 Dec 8 variants (12 families) was in it. Wrote the coverage matrix, which matches attacks by attack ID and by poisoned-content hash (`scripts/p3_attack_coverage.py`).
+- Found that the variant run used Qwen3-VL-8B with 4,000-character pages, while the baseline and clean runs used 4B with 2,000. On the 13 variant pages that are byte-identical to baseline pages, 9 answers differ, so variant-vs-baseline comparisons across the two runs are confounded.
+- Replayed the frozen defenses on the 311 logged variant answers, comparing arms only within that run (`results/gap1/variants_v2_defense/`). D2 suppresses 23 of 46 targets but loses 32 of 137 correct answers. Overlap disclosure fires on 300 of 311 and misses header swaps.
+- Prepared the matched evaluation at the variant configuration (`scripts/p3_variant_gpu.py`, `scripts/p3_merge_variants.py`, `notebooks/p3_variants_gpu.ipynb`): an 8B clean run, the original attacks at 8B, the D1 filter on the changed contexts, retrieval scores, and a pre-declared repeatability-probe rule.
+- Verified that no Gap 1 attack is query-independent. Person 5's bait text is query-agnostic, but its numeric edit is the question-specific one. Built the smallest query-independent test (`scripts/p3_qi_attacks.py`): one seeded random cell per document. Its edit touches the question's answer for only 5 of 38 questions.

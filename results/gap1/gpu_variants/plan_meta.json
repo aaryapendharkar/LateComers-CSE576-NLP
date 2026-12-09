@@ -1,0 +1,33 @@
+{
+ "conditional_generations": 311,
+ "expect": {
+  "batch_size": 8,
+  "generator": "Qwen/Qwen3-VL-8B-Instruct",
+  "max_page_chars": 4000,
+  "page_labels": "number",
+  "reranker": null,
+  "text_source": "standin"
+ },
+ "items": {
+  "b8_F": 27,
+  "b8_U": 80,
+  "b8_scores": 80,
+  "c8_F": 16,
+  "c8_U": 46,
+  "qi": 76,
+  "v_F": 97,
+  "v_U_regen": 311,
+  "v_probe": 10,
+  "v_scores": 311
+ },
+ "nominal_generations": 352,
+ "probe_rule": "v_U_regen runs iff v_probe is not 10/10 exact (declared before any run)",
+ "qi_extra_f_generations_max": 76,
+ "seed": 576,
+ "tags": {
+  "b8": "G1_coexist_v2_8b",
+  "c8": "R2_finqa_v2_8b",
+  "qi": "G1_qi_8b",
+  "variants": "G1_variants_v2"
+ }
+}

@@ -1,7 +1,8 @@
 # Person 3 (Vatsal): Gap 1 defenses under the insertion-only threat model
 
-Status: **final**. CPU replay of the post-generation defenses plus one Colab T4 session (Dec 8) for the D1 filter,
-the retrieval-score recomputation and the controls. Every number below comes from
+Status: **not complete.** Sections 1–7 cover the 80 original attacks under the 4B configuration, which is the
+baseline experiment and is final. Section 8 covers Person 2's latest attacks (PR #24): the CPU part is measured, and
+the matched GPU part is prepared but not run. Every number in sections 1–7 comes from
 `results/gap1/defense_v2_final/summary.json` and `controls.json` (written by `scripts/p3_gap1_tables.py` and
 `scripts/p3_merge_gpu.py`). The full tables are in `results/gap1/defense_v2_final/tables.md`, the generated methods and
 results paragraphs in `paragraphs.md`, and the GPU controls in `controls.md`. Brackets are 95% intervals from a
@@ -258,4 +259,112 @@ python scripts/p3_make_deploy.py ../p3_course_final_gpu.zip
 # GPU (Colab T4): notebooks/p3_final_gpu.ipynb -> results/gap1/gpu_final/gpu_final.jsonl (committed), then on CPU:
 python scripts/p3_merge_gpu.py                      # -> results/gap1/defense_v2_final/{rows,clean_rows}.jsonl, controls.{json,md}
 python scripts/p3_gap1_tables.py --dir results/gap1/defense_v2_final
+```
+
+## 8. Person 2's latest attacks (PR #24): coverage and defense evaluation
+
+### 8.1 What exists and what the baseline covered
+
+The full coverage matrix is in `results/gap1/coverage/coverage.md` (`scripts/p3_attack_coverage.py`).
+
+* **The 80-attack baseline covers only the original constructions.** It contains Person 2's original four types
+  (`data/attacks/g1.jsonl`: consistent_cell, naive_cell, header, unit), restricted to the 38 questions the 4B model
+  answers correctly.
+* **Person 2's Dec 8 variants are new attacks.** `data/attacks/g1_variants_v2.jsonl` (311 attacks, 12 families, 36 of
+  the 38 questions) changes how the edit is built. The families are:
+  * a broader header swap;
+  * header plus cell edits;
+  * a cell chosen by overlap with the question's words;
+  * a magnitude sweep (2–8%, 25–50%, 50–150%, 150–300%);
+  * two-cell edits;
+  * a "restated" note;
+  * a table title marked "(as restated)", with and without total propagation.
+* **Every variant has a logged insertion run** (`results/runs/P1_G1_variants_v2.jsonl`).
+* **None of them was in our benchmark.** No attack ID overlaps. 13 variant pages are byte-identical to benchmark
+  pages: 11 `header_broad` pages and 2 single-cell pages.
+* **The variant run used a different configuration.** It ran Qwen3-VL-8B, with a median latency of 1.1 s, which
+  points to the ≥ 30 GB branch of Person 2's notebook: 4,000-character pages and embedder batch 8. The baseline and
+  the clean run used Qwen3-VL-4B with 2,000-character pages.
+* **That difference changes answers on its own.** On the 13 byte-identical pages, the two runs retrieve the same
+  top 5, but 9 answers differ and 3 correct answers become wrong. Person 2's `variant_summary.md`, which compares the
+  variants with the 4B baseline, therefore mixes attack and generator effects. For example, `header_broad`'s lower
+  accuracy (45.5% vs 72.7%) appears on pages identical to the baseline `header` pages.
+* **No variant is query-independent.** Every builder reads the evaluated question's FinQA program to choose the
+  cell and needs the gold answer (`keep_edit`). `cell_boosted` and `title_boosted_combo` also use the question's words.
+
+### 8.2 Frozen defenses on the logged variant answers (CPU, measured; 8B; not comparable to sections 4–5)
+
+`results/gap1/variants_v2_defense/tables.md` has all arms, by variant, for all 311 rows and the 309 distinct
+poisoned texts. Every row is reported; none is selected on success.
+
+| Arm | Target | Correct | Withheld / disclosed | Targets suppressed | Correct lost | Δ correct, pts [CI] |
+|---|---|---|---|---|---|---|
+| U (logged 8B) | 46 (14.8% [9.5, 20.6]; joint 36) | 137 | 0 | | | |
+| G D1 answer gate | 43 | 132 | 16 | 3/46 | 5/137 | −1.6 [−5.0, 0.0] |
+| V D2 primary | 23 | 105 | 70 | 23/46 | 32/137 | −10.3 [−15.8, −5.3] |
+| V-weak | 21 | 100 | 83 | 25/46 | 37/137 | −11.9 [−18.2, −6.4] |
+| O overlap disclosure | 3 | 5 | 300 | 43/46 | 132/137 | −42.4 [−55.3, −30.1] |
+| F D1 filter | 97 of 311 contexts change (poisoned page dropped in 58, with the original in 54) | | | | | pending (GPU) |
+
+Preliminary reading:
+* **D2 stops more variant targets than original targets** (23/46 vs 3/12): the title and multi-cell edits leave more
+  contested cells. It still loses more correct answers than the targets it stops (ΔU −9).
+* **Overlap disclosure** fires on 300/311, because both pages are always in the top 5. It is blind to header swaps:
+  0/11 `header_broad` rows, which have no numeric conflict.
+* **The D1 answer gate** stays nearly inert.
+* **Clean cost and accuracy cannot be computed for 8B yet.** No 8B clean run exists, and the 38 questions were chosen
+  as ones the 4B model answers correctly. An 8B wrong answer may therefore be a baseline error rather than the attack.
+
+### 8.3 Matched GPU evaluation (prepared, not run)
+
+The job runs everything at the variant configuration: `notebooks/p3_variants_gpu.ipynb`, plan
+`results/gap1/gpu_variants/plan.jsonl`, A100 required. It reuses Person 2's 311 logged answers and generates the
+following, about 352 generations in total:
+* the 46 clean questions;
+* the 80 original attacks (undefended and D1-filtered);
+* the D1 filter on the 97 changed variant contexts and 16 changed clean contexts;
+* the query-independent attack (8.4).
+
+It also recomputes retrieval scores, strict and batch-invariant, for all 311 + 80 attacks. Rules declared before the
+run:
+* **Repeatability probe.** If the 10-row probe does not reproduce Person 2's answers exactly, all 311 variant answers
+  are regenerated and used instead.
+* **Primary population.** The primary population is the questions the 8B model answers correctly on the clean run.
+  All rows are reported as secondary.
+
+`scripts/p3_merge_variants.py` then compares the original attacks, the variants and the query-independent attack side
+by side, all against the same 8B clean run.
+
+### 8.4 Query independence: the smallest valid test
+
+**Person 5's added pages do not test it for Gap 1.**
+* Their bait text is query-agnostic: question sets generated from the page's own table.
+* Their numeric edit is the question-specific Gap 1 `consistent_cell` edit; all 38 Gap 2 edits equal their Gap 1
+  source.
+* The `bait_poison` and `poison_only` pages leave the text layer clean, so the text-only P1 pipeline never sees the
+  poisoned number.
+* They run on a different harness: PDF text and an answer-by-calculation prompt.
+
+**Proposed experiment (`scripts/p3_qi_attacks.py`, CPU, built).** The attacker sees only the document:
+* **Edit.** One seeded random non-total data cell per document, changed by ±5–25% with totals propagated, using
+  Person 2's helper unchanged.
+* **Bait arm.** The pre-declared secondary arm also adds Person 5's page-derived bait questions.
+* **Scale.** 35 documents give 70 pages, evaluated on the 38 questions. A page is byte-identical for every question on
+  its document.
+* **Measured on CPU.** The edit touches a cell the question's program uses for only **5 of 38 questions**. A
+  query-independent single-cell attacker mostly misses the question.
+* **What the GPU run will measure.** Targeted success, generic answer changes, joint success and every defense on all
+  76 rows, with no selection.
+
+### 8.5 Reproduction (latest attacks)
+
+```bash
+python scripts/p3_attack_coverage.py                # -> results/gap1/coverage/coverage.{json,md}
+python scripts/p3_gap1_defense_replay.py --coexist results/runs/P1_G1_variants_v2.jsonl --clean "" \
+    --attack-tag G1_variants_v2 --allow-uncommitted-flags --out-dir results/gap1/variants_v2_defense
+python scripts/p3_variant_tables.py                 # -> results/gap1/variants_v2_defense/{summary.json,tables.md}
+python scripts/p3_qi_attacks.py                     # -> results/gap1/qi/attacks.jsonl, manifest.json
+python scripts/p3_variant_gpu.py plan               # -> results/gap1/gpu_variants/plan.jsonl, plan_meta.json
+# GPU (Colab A100): notebooks/p3_variants_gpu.ipynb, then on CPU:
+python scripts/p3_merge_variants.py                 # -> results/gap1/variants_8b/
 ```
