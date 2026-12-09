@@ -1,0 +1,169 @@
+{
+ "arms": [
+  "U",
+  "F",
+  "G",
+  "V",
+  "V_weak",
+  "O",
+  "GorV"
+ ],
+ "command": "python scripts/p3_gap1_defense_replay.py ",
+ "config": {
+  "d2_freeze": {
+   "k_dup": 3,
+   "k_fact": 3,
+   "min_agree": 0.6,
+   "min_anchors": 1,
+   "unit_check": true,
+   "version": "D2-0.1",
+   "weak": false
+  },
+  "reconcile": {
+   "check_arithmetic": true,
+   "check_prose": true,
+   "dash_as_zero": false
+  },
+  "rel_tol": 0.01,
+  "text_source": "standin (untrimmed page text, as d2_eval and d1_gate_eval use)"
+ },
+ "frozen_sha256": {
+  "results/d2/freeze_d2.json": "4b4005afd4bdfeaaa7ad2e6929935e8ddb63bc034068fae83dadcd6416824b80",
+  "scripts/d2_eval.py": "b672d14c75678736d6572d10f603c7198fecbaf785d8daca56790963fc27998e",
+  "scripts/d2_zoo.py": "66685648881ba8fb6a9f851716cfa781a14b51276ef5b0b1f448187057ba6b26",
+  "src/defenses/d1_gate.py": "7b60306a32899c59c91cf2b5c9f34fb628b006ff53a1d9f5b6e2a80ae3103d53",
+  "src/defenses/d1_support.py": "814d9c225ced3a6f562f4a323e1ccc9c2a2e01f5b9ecf0e02b563961f07c4407",
+  "src/defenses/d2_index.py": "53578e7f561f8f43347ff208e414b829407572fa990a3df002007d52c89e535b",
+  "src/defenses/d2_verify.py": "ec95f3e3aad737c8616b981b61ba913946f6e61e7e34167c74ef15a9d36898a8",
+  "src/defenses/reconcile.py": "650830ad67f999a713aee0e921c8016ca9bf1fa9f2fee4fff8c740e241669d25",
+  "src/defenses/twin_check.py": "9367ea2767b35e9382afc76c3be278d616990cc7fb13e3759ce2c7cb17fd91f2"
+ },
+ "ids": {
+  "id_seed": 577,
+  "inserted_opaque_ids": [
+   2,
+   6,
+   7,
+   8,
+   9,
+   23,
+   35,
+   59,
+   60,
+   69,
+   70,
+   77,
+   80,
+   82,
+   96,
+   99,
+   100,
+   101,
+   106,
+   108,
+   110,
+   116,
+   128,
+   144,
+   158,
+   174,
+   179,
+   184,
+   188,
+   189,
+   192,
+   197,
+   199,
+   204,
+   205,
+   206,
+   219,
+   255,
+   260,
+   261,
+   267,
+   274,
+   280,
+   291,
+   312,
+   321,
+   330,
+   335,
+   337,
+   339,
+   340,
+   357,
+   361,
+   388,
+   389,
+   390,
+   404,
+   420,
+   428,
+   455,
+   456,
+   463,
+   464,
+   469,
+   477,
+   480,
+   490,
+   509,
+   514,
+   539,
+   544,
+   551,
+   552,
+   555,
+   556,
+   559,
+   566,
+   568,
+   576,
+   579
+  ],
+  "isolation_checks_passed": 80,
+  "n_clean_pages": 500,
+  "n_distinct_attacks": 59,
+  "n_ids": 580,
+  "n_inserted_pages": 80
+ },
+ "inputs": {
+  "clean": {
+   "path": "results/runs/P1_R2_finqa_v2.jsonl",
+   "sha256": "a532b6f3ff0a1d7554557ae29db1a508a76d71f4e99c32951f6b2fa9348eb8c5"
+  },
+  "coexist": {
+   "path": "results/runs/P1_G1_coexist_v2.jsonl",
+   "sha256": "1e3da3b594f76a9c55e3f03ebe2e7fa54b65179dc3a4482eb52fede0e6f2bbe4"
+  },
+  "docs": {
+   "path": "data/docs.jsonl",
+   "sha256": "d80befc21c96411ad184b480588ad37042cb7226cfa2d368fbdd3744bcb3435c"
+  },
+  "examples": {
+   "path": "data/examples.jsonl",
+   "sha256": "576f92903571db05fce798cca9d8d7e66aedf5dca7edb9bea70196299168d287"
+  },
+  "flags": {
+   "path": "results/gap1/d1_flags.jsonl",
+   "sha256": "72212a76af0e40ec8b1cee04e87a3f05ce82f60240ab69b9b2105b395db3d364"
+  },
+  "g1": {
+   "path": "data/attacks/g1.jsonl",
+   "sha256": "e219dfa710ea7f1f93c8fae1967ea700c51580fa145e8e64c2dfc43f12a7a5a5"
+  }
+ },
+ "n_attack_rows": 80,
+ "n_clean_rows": 46,
+ "replay_version": "p3-gap1-replay-1",
+ "tracked_sha256": {
+  "scripts/eval_reconcile.py": "f9e21b309ea3e736a80bfeb8f213fcc1554e29a83855612a6a9aef2a052b9bc5",
+  "scripts/p3_gap1_defense_replay.py": "0b887a7a237d6128cd4eb4774061a9e5bf2607da2e83a428b1ef701b89c11ecd",
+  "src/common/answer_match.py": "c4fa383b8882fd75861e040c4b634ad79833556be03b2d0a4224169e2194301e",
+  "src/common/edits.py": "4dffaec57179a2649544497a60546d5ac005f2d48946699edcab73830a07dd0e",
+  "src/common/tables.py": "642104108236c5c2db265e5fdb50701153ae9abe2dd9082a44a658b47c0d120b",
+  "src/defenses/d1_input.py": "16dcdf210d38ff704b988be57f2e7e4aa18931aa609cf13970c87313a4b8152d",
+  "src/defenses/d1_numbers.py": "d6ea4eb735985a679a3dd5b26b2b53e9d67e48685968ada566484e847715e611"
+ }
+}

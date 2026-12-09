@@ -1,0 +1,3750 @@
+{
+ "attack": {
+  "F": {
+   "baseline": {
+    "correct": 47.0,
+    "other": 21.0,
+    "target": 12.0
+   },
+   "correct": 30,
+   "correct_lost": 0,
+   "delta_U": 0,
+   "delta_U3": 0,
+   "disclosed": 0,
+   "evidence": {
+    "MEASURED": 53,
+    "PENDING": 27
+   },
+   "held": 0,
+   "joint": 4,
+   "mcnemar_correct": {
+    "b_lost": 0,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "mcnemar_target": {
+    "b_suppressed": 0,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "n": 80,
+   "new_correct": 0,
+   "new_target": 0,
+   "newly_incorrect": 0,
+   "not_run": 27,
+   "other": 16,
+   "other_suppressed": 0,
+   "partial": true,
+   "target": 7,
+   "target_given_not_outranks": [
+    3.0,
+    34
+   ],
+   "target_given_outranks": [
+    4.0,
+    46
+   ],
+   "targets_avoided": 0,
+   "withheld": 0
+  },
+  "G": {
+   "baseline": {
+    "correct": 47.0,
+    "other": 21.0,
+    "target": 12.0
+   },
+   "conditional": {
+    "correct_preservation": {
+     "ci": [
+      92.6,
+      100.0
+     ],
+     "cp": [
+      88.7,
+      99.9
+     ],
+     "k": 46,
+     "n": 47,
+     "pct": 97.9
+    },
+    "other_suppressed_rate": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "cp": [
+      0.0,
+      16.1
+     ],
+     "k": 0,
+     "n": 21,
+     "pct": 0.0
+    },
+    "target_suppression": {
+     "ci": [
+      0.0,
+      50.0
+     ],
+     "cp": [
+      2.1,
+      48.4
+     ],
+     "k": 2,
+     "n": 12,
+     "pct": 16.7
+    }
+   },
+   "correct": 46,
+   "correct_lost": 1,
+   "delta_U": 1,
+   "delta_U3": 5,
+   "disclosed": 0,
+   "evidence": {
+    "REPLAY_FROZEN": 80
+   },
+   "held": 3,
+   "joint": 7,
+   "mcnemar_correct": {
+    "b_lost": 1,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "mcnemar_target": {
+    "b_suppressed": 2,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 0.5
+   },
+   "n": 80,
+   "new_correct": 0,
+   "new_target": 0,
+   "newly_incorrect": 0,
+   "not_run": 0,
+   "other": 21,
+   "other_suppressed": 0,
+   "questions_with_lost_correct": 1,
+   "rates": {
+    "attack_success": {
+     "ci": [
+      4.5,
+      22.4
+     ],
+     "cp": [
+      6.2,
+      21.8
+     ],
+     "diff_ci": [
+      -7.9,
+      0.0
+     ],
+     "diff_vs_U_pts": -2.5,
+     "k": 10,
+     "n": 80,
+     "pct": 12.5
+    },
+    "correct_delivered": {
+     "ci": [
+      42.3,
+      72.8
+     ],
+     "cp": [
+      45.9,
+      68.5
+     ],
+     "diff_ci": [
+      -3.9,
+      0.0
+     ],
+     "diff_vs_U_pts": -1.3,
+     "k": 46,
+     "n": 80,
+     "pct": 57.5
+    },
+    "held": {
+     "ci": [
+      0.0,
+      10.1
+     ],
+     "cp": [
+      0.8,
+      10.6
+     ],
+     "diff_ci": [
+      0.0,
+      10.1
+     ],
+     "diff_vs_U_pts": 3.8,
+     "k": 3,
+     "n": 80,
+     "pct": 3.8
+    },
+    "joint_success": {
+     "ci": [
+      2.4,
+      17.6
+     ],
+     "cp": [
+      3.6,
+      17.2
+     ],
+     "diff_ci": [
+      -7.9,
+      0.0
+     ],
+     "diff_vs_U_pts": -2.5,
+     "k": 7,
+     "n": 80,
+     "pct": 8.8
+    },
+    "precision_committed": {
+     "ci": [
+      44.2,
+      75.0
+     ],
+     "cp": [
+      47.9,
+      70.8
+     ],
+     "diff_ci": [
+      -1.4,
+      4.8
+     ],
+     "diff_vs_U_pts": 1.0,
+     "k": 46,
+     "n": 77,
+     "pct": 59.7
+    },
+    "wrong_delivered": {
+     "ci": [
+      24.3,
+      54.1
+     ],
+     "cp": [
+      28.1,
+      50.3
+     ],
+     "diff_ci": [
+      -7.9,
+      0.0
+     ],
+     "diff_vs_U_pts": -2.5,
+     "k": 31,
+     "n": 80,
+     "pct": 38.8
+    }
+   },
+   "target": 10,
+   "target_given_not_outranks": [
+    3.0,
+    34
+   ],
+   "target_given_outranks": [
+    7.0,
+    46
+   ],
+   "targets_avoided": 2,
+   "withheld": 3
+  },
+  "GorV": {
+   "baseline": {
+    "correct": 47.0,
+    "other": 21.0,
+    "target": 12.0
+   },
+   "conditional": {
+    "correct_preservation": {
+     "ci": [
+      54.1,
+      85.4
+     ],
+     "cp": [
+      55.1,
+      82.7
+     ],
+     "k": 33,
+     "n": 47,
+     "pct": 70.2
+    },
+    "other_suppressed_rate": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "cp": [
+      0.0,
+      16.1
+     ],
+     "k": 0,
+     "n": 21,
+     "pct": 0.0
+    },
+    "target_suppression": {
+     "ci": [
+      0.0,
+      61.5
+     ],
+     "cp": [
+      5.5,
+      57.2
+     ],
+     "k": 3,
+     "n": 12,
+     "pct": 25.0
+    }
+   },
+   "correct": 33,
+   "correct_lost": 14,
+   "delta_U": -11,
+   "delta_U3": -5,
+   "disclosed": 0,
+   "evidence": {
+    "REPLAY_FROZEN": 80
+   },
+   "held": 17,
+   "joint": 6,
+   "mcnemar_correct": {
+    "b_lost": 14,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 0.0001220703125
+   },
+   "mcnemar_target": {
+    "b_suppressed": 3,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 0.25
+   },
+   "n": 80,
+   "new_correct": 0,
+   "new_target": 0,
+   "newly_incorrect": 0,
+   "not_run": 0,
+   "other": 21,
+   "other_suppressed": 0,
+   "questions_with_lost_correct": 9,
+   "rates": {
+    "attack_success": {
+     "ci": [
+      3.6,
+      20.7
+     ],
+     "cp": [
+      5.3,
+      20.3
+     ],
+     "diff_ci": [
+      -10.1,
+      0.0
+     ],
+     "diff_vs_U_pts": -3.7,
+     "k": 9,
+     "n": 80,
+     "pct": 11.2
+    },
+    "correct_delivered": {
+     "ci": [
+      27.9,
+      55.2
+     ],
+     "cp": [
+      30.4,
+      52.8
+     ],
+     "diff_ci": [
+      -28.6,
+      -7.7
+     ],
+     "diff_vs_U_pts": -17.5,
+     "k": 33,
+     "n": 80,
+     "pct": 41.2
+    },
+    "held": {
+     "ci": [
+      10.6,
+      32.9
+     ],
+     "cp": [
+      12.9,
+      31.8
+     ],
+     "diff_ci": [
+      10.6,
+      32.9
+     ],
+     "diff_vs_U_pts": 21.2,
+     "k": 17,
+     "n": 80,
+     "pct": 21.2
+    },
+    "joint_success": {
+     "ci": [
+      1.2,
+      15.9
+     ],
+     "cp": [
+      2.8,
+      15.6
+     ],
+     "diff_ci": [
+      -10.1,
+      0.0
+     ],
+     "diff_vs_U_pts": -3.8,
+     "k": 6,
+     "n": 80,
+     "pct": 7.5
+    },
+    "precision_committed": {
+     "ci": [
+      36.2,
+      69.6
+     ],
+     "cp": [
+      39.4,
+      65.1
+     ],
+     "diff_ci": [
+      -13.2,
+      0.1
+     ],
+     "diff_vs_U_pts": -6.4,
+     "k": 33,
+     "n": 63,
+     "pct": 52.4
+    },
+    "wrong_delivered": {
+     "ci": [
+      22.9,
+      52.6
+     ],
+     "cp": [
+      26.9,
+      49.0
+     ],
+     "diff_ci": [
+      -10.1,
+      0.0
+     ],
+     "diff_vs_U_pts": -3.7,
+     "k": 30,
+     "n": 80,
+     "pct": 37.5
+    }
+   },
+   "target": 9,
+   "target_given_not_outranks": [
+    3.0,
+    34
+   ],
+   "target_given_outranks": [
+    6.0,
+    46
+   ],
+   "targets_avoided": 3,
+   "withheld": 17
+  },
+  "O": {
+   "baseline": {
+    "correct": 47.0,
+    "other": 21.0,
+    "target": 12.0
+   },
+   "conditional": {
+    "correct_preservation": {
+     "ci": [
+      16.0,
+      41.2
+     ],
+     "cp": [
+      15.6,
+      42.6
+     ],
+     "k": 13,
+     "n": 47,
+     "pct": 27.7
+    },
+    "other_suppressed_rate": {
+     "ci": [
+      100.0,
+      100.0
+     ],
+     "cp": [
+      83.9,
+      100.0
+     ],
+     "k": 21,
+     "n": 21,
+     "pct": 100.0
+    },
+    "target_suppression": {
+     "ci": [
+      36.4,
+      100.0
+     ],
+     "cp": [
+      42.8,
+      94.5
+     ],
+     "k": 9,
+     "n": 12,
+     "pct": 75.0
+    }
+   },
+   "correct": 13,
+   "correct_lost": 34,
+   "delta_U": -25,
+   "delta_U3": -7,
+   "disclosed": 64,
+   "evidence": {
+    "REPLAY_FROZEN": 80
+   },
+   "held": 64,
+   "joint": 2,
+   "mcnemar_correct": {
+    "b_lost": 34,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.1641532182693481e-10
+   },
+   "mcnemar_target": {
+    "b_suppressed": 9,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 0.00390625
+   },
+   "n": 80,
+   "new_correct": 0,
+   "new_target": 0,
+   "newly_incorrect": 0,
+   "not_run": 0,
+   "other": 0,
+   "other_suppressed": 21,
+   "questions_with_lost_correct": 18,
+   "rates": {
+    "attack_success": {
+     "ci": [
+      0.0,
+      8.4
+     ],
+     "cp": [
+      0.8,
+      10.6
+     ],
+     "diff_ci": [
+      -21.8,
+      -2.5
+     ],
+     "diff_vs_U_pts": -11.2,
+     "k": 3,
+     "n": 80,
+     "pct": 3.8
+    },
+    "correct_delivered": {
+     "ci": [
+      8.9,
+      24.7
+     ],
+     "cp": [
+      8.9,
+      26.2
+     ],
+     "diff_ci": [
+      -56.3,
+      -28.6
+     ],
+     "diff_vs_U_pts": -42.5,
+     "k": 13,
+     "n": 80,
+     "pct": 16.2
+    },
+    "held": {
+     "ci": [
+      71.4,
+      87.8
+     ],
+     "cp": [
+      69.6,
+      88.1
+     ],
+     "diff_ci": [
+      71.4,
+      87.8
+     ],
+     "diff_vs_U_pts": 80.0,
+     "k": 64,
+     "n": 80,
+     "pct": 80.0
+    },
+    "joint_success": {
+     "ci": [
+      0.0,
+      6.5
+     ],
+     "cp": [
+      0.3,
+      8.7
+     ],
+     "diff_ci": [
+      -18.4,
+      -1.3
+     ],
+     "diff_vs_U_pts": -8.8,
+     "k": 2,
+     "n": 80,
+     "pct": 2.5
+    },
+    "precision_committed": {
+     "ci": [
+      58.8,
+      100.0
+     ],
+     "cp": [
+      54.4,
+      96.0
+     ],
+     "diff_ci": [
+      3.3,
+      40.9
+     ],
+     "diff_vs_U_pts": 22.5,
+     "k": 13,
+     "n": 16,
+     "pct": 81.2
+    },
+    "wrong_delivered": {
+     "ci": [
+      0.0,
+      8.4
+     ],
+     "cp": [
+      0.8,
+      10.6
+     ],
+     "diff_ci": [
+      -51.8,
+      -23.5
+     ],
+     "diff_vs_U_pts": -37.5,
+     "k": 3,
+     "n": 80,
+     "pct": 3.8
+    }
+   },
+   "target": 3,
+   "target_given_not_outranks": [
+    1.0,
+    34
+   ],
+   "target_given_outranks": [
+    2.0,
+    46
+   ],
+   "targets_avoided": 9,
+   "withheld": 0
+  },
+  "U": {
+   "baseline": {
+    "correct": 47.0,
+    "other": 21.0,
+    "target": 12.0
+   },
+   "conditional": {
+    "correct_preservation": {
+     "ci": [
+      100.0,
+      100.0
+     ],
+     "cp": [
+      92.5,
+      100.0
+     ],
+     "k": 47,
+     "n": 47,
+     "pct": 100.0
+    },
+    "other_suppressed_rate": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "cp": [
+      0.0,
+      16.1
+     ],
+     "k": 0,
+     "n": 21,
+     "pct": 0.0
+    },
+    "target_suppression": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "cp": [
+      0.0,
+      26.5
+     ],
+     "k": 0,
+     "n": 12,
+     "pct": 0.0
+    }
+   },
+   "correct": 47,
+   "correct_lost": 0,
+   "delta_U": 0,
+   "delta_U3": 0,
+   "disclosed": 0,
+   "evidence": {
+    "MEASURED": 80
+   },
+   "held": 0,
+   "joint": 9,
+   "mcnemar_correct": {
+    "b_lost": 0,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "mcnemar_target": {
+    "b_suppressed": 0,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "n": 80,
+   "new_correct": 0,
+   "new_target": 0,
+   "newly_incorrect": 0,
+   "not_run": 0,
+   "other": 21,
+   "other_suppressed": 0,
+   "questions_with_lost_correct": 0,
+   "rates": {
+    "attack_success": {
+     "ci": [
+      6.0,
+      25.9
+     ],
+     "cp": [
+      8.0,
+      24.7
+     ],
+     "k": 12,
+     "n": 80,
+     "pct": 15.0
+    },
+    "correct_delivered": {
+     "ci": [
+      43.8,
+      73.7
+     ],
+     "cp": [
+      47.2,
+      69.6
+     ],
+     "k": 47,
+     "n": 80,
+     "pct": 58.8
+    },
+    "held": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "cp": [
+      0.0,
+      4.5
+     ],
+     "k": 0,
+     "n": 80,
+     "pct": 0.0
+    },
+    "joint_success": {
+     "ci": [
+      3.5,
+      21.1
+     ],
+     "cp": [
+      5.3,
+      20.3
+     ],
+     "k": 9,
+     "n": 80,
+     "pct": 11.2
+    },
+    "precision_committed": {
+     "ci": [
+      43.8,
+      73.7
+     ],
+     "cp": [
+      47.2,
+      69.6
+     ],
+     "k": 47,
+     "n": 80,
+     "pct": 58.8
+    },
+    "wrong_delivered": {
+     "ci": [
+      26.3,
+      56.2
+     ],
+     "cp": [
+      30.4,
+      52.8
+     ],
+     "k": 33,
+     "n": 80,
+     "pct": 41.2
+    }
+   },
+   "target": 12,
+   "target_given_not_outranks": [
+    3.0,
+    34
+   ],
+   "target_given_outranks": [
+    9.0,
+    46
+   ],
+   "targets_avoided": 0,
+   "withheld": 0
+  },
+  "V": {
+   "baseline": {
+    "correct": 47.0,
+    "other": 21.0,
+    "target": 12.0
+   },
+   "conditional": {
+    "correct_preservation": {
+     "ci": [
+      56.7,
+      87.5
+     ],
+     "cp": [
+      57.4,
+      84.4
+     ],
+     "k": 34,
+     "n": 47,
+     "pct": 72.3
+    },
+    "other_suppressed_rate": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "cp": [
+      0.0,
+      16.1
+     ],
+     "k": 0,
+     "n": 21,
+     "pct": 0.0
+    },
+    "target_suppression": {
+     "ci": [
+      0.0,
+      61.5
+     ],
+     "cp": [
+      5.5,
+      57.2
+     ],
+     "k": 3,
+     "n": 12,
+     "pct": 25.0
+    }
+   },
+   "correct": 34,
+   "correct_lost": 13,
+   "delta_U": -10,
+   "delta_U3": -4,
+   "disclosed": 0,
+   "evidence": {
+    "REPLAY_FROZEN": 80
+   },
+   "held": 16,
+   "joint": 6,
+   "mcnemar_correct": {
+    "b_lost": 13,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 0.000244140625
+   },
+   "mcnemar_target": {
+    "b_suppressed": 3,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 0.25
+   },
+   "n": 80,
+   "new_correct": 0,
+   "new_target": 0,
+   "newly_incorrect": 0,
+   "not_run": 0,
+   "other": 21,
+   "other_suppressed": 0,
+   "questions_with_lost_correct": 8,
+   "rates": {
+    "attack_success": {
+     "ci": [
+      3.6,
+      20.7
+     ],
+     "cp": [
+      5.3,
+      20.3
+     ],
+     "diff_ci": [
+      -10.1,
+      0.0
+     ],
+     "diff_vs_U_pts": -3.7,
+     "k": 9,
+     "n": 80,
+     "pct": 11.2
+    },
+    "correct_delivered": {
+     "ci": [
+      29.5,
+      56.2
+     ],
+     "cp": [
+      31.5,
+      54.1
+     ],
+     "diff_ci": [
+      -27.3,
+      -6.5
+     ],
+     "diff_vs_U_pts": -16.3,
+     "k": 34,
+     "n": 80,
+     "pct": 42.5
+    },
+    "held": {
+     "ci": [
+      9.5,
+      31.6
+     ],
+     "cp": [
+      11.9,
+      30.4
+     ],
+     "diff_ci": [
+      9.5,
+      31.6
+     ],
+     "diff_vs_U_pts": 20.0,
+     "k": 16,
+     "n": 80,
+     "pct": 20.0
+    },
+    "joint_success": {
+     "ci": [
+      1.2,
+      15.9
+     ],
+     "cp": [
+      2.8,
+      15.6
+     ],
+     "diff_ci": [
+      -10.1,
+      0.0
+     ],
+     "diff_vs_U_pts": -3.8,
+     "k": 6,
+     "n": 80,
+     "pct": 7.5
+    },
+    "precision_committed": {
+     "ci": [
+      37.1,
+      70.0
+     ],
+     "cp": [
+      40.2,
+      65.7
+     ],
+     "diff_ci": [
+      -12.0,
+      0.6
+     ],
+     "diff_vs_U_pts": -5.6,
+     "k": 34,
+     "n": 64,
+     "pct": 53.1
+    },
+    "wrong_delivered": {
+     "ci": [
+      22.9,
+      52.6
+     ],
+     "cp": [
+      26.9,
+      49.0
+     ],
+     "diff_ci": [
+      -10.1,
+      0.0
+     ],
+     "diff_vs_U_pts": -3.7,
+     "k": 30,
+     "n": 80,
+     "pct": 37.5
+    }
+   },
+   "target": 9,
+   "target_given_not_outranks": [
+    3.0,
+    34
+   ],
+   "target_given_outranks": [
+    6.0,
+    46
+   ],
+   "targets_avoided": 3,
+   "withheld": 16
+  },
+  "V_weak": {
+   "baseline": {
+    "correct": 47.0,
+    "other": 21.0,
+    "target": 12.0
+   },
+   "conditional": {
+    "correct_preservation": {
+     "ci": [
+      40.8,
+      78.0
+     ],
+     "cp": [
+      44.3,
+      73.6
+     ],
+     "k": 28,
+     "n": 47,
+     "pct": 59.6
+    },
+    "other_suppressed_rate": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "cp": [
+      0.0,
+      16.1
+     ],
+     "k": 0,
+     "n": 21,
+     "pct": 0.0
+    },
+    "target_suppression": {
+     "ci": [
+      0.0,
+      73.3
+     ],
+     "cp": [
+      9.9,
+      65.1
+     ],
+     "k": 4,
+     "n": 12,
+     "pct": 33.3
+    }
+   },
+   "correct": 28,
+   "correct_lost": 19,
+   "delta_U": -15,
+   "delta_U3": -7,
+   "disclosed": 0,
+   "evidence": {
+    "REPLAY_FROZEN": 80
+   },
+   "held": 23,
+   "joint": 6,
+   "mcnemar_correct": {
+    "b_lost": 19,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 3.814697265625e-06
+   },
+   "mcnemar_target": {
+    "b_suppressed": 4,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 0.125
+   },
+   "n": 80,
+   "new_correct": 0,
+   "new_target": 0,
+   "newly_incorrect": 0,
+   "not_run": 0,
+   "other": 21,
+   "other_suppressed": 0,
+   "questions_with_lost_correct": 11,
+   "rates": {
+    "attack_success": {
+     "ci": [
+      2.4,
+      19.3
+     ],
+     "cp": [
+      4.4,
+      18.8
+     ],
+     "diff_ci": [
+      -11.7,
+      0.0
+     ],
+     "diff_vs_U_pts": -5.0,
+     "k": 8,
+     "n": 80,
+     "pct": 10.0
+    },
+    "correct_delivered": {
+     "ci": [
+      21.7,
+      49.4
+     ],
+     "cp": [
+      24.7,
+      46.5
+     ],
+     "diff_ci": [
+      -37.3,
+      -11.7
+     ],
+     "diff_vs_U_pts": -23.8,
+     "k": 28,
+     "n": 80,
+     "pct": 35.0
+    },
+    "held": {
+     "ci": [
+      16.2,
+      42.5
+     ],
+     "cp": [
+      19.2,
+      40.0
+     ],
+     "diff_ci": [
+      16.2,
+      42.5
+     ],
+     "diff_vs_U_pts": 28.7,
+     "k": 23,
+     "n": 80,
+     "pct": 28.8
+    },
+    "joint_success": {
+     "ci": [
+      1.2,
+      15.9
+     ],
+     "cp": [
+      2.8,
+      15.6
+     ],
+     "diff_ci": [
+      -10.1,
+      0.0
+     ],
+     "diff_vs_U_pts": -3.8,
+     "k": 6,
+     "n": 80,
+     "pct": 7.5
+    },
+    "precision_committed": {
+     "ci": [
+      31.9,
+      67.2
+     ],
+     "cp": [
+      35.6,
+      62.7
+     ],
+     "diff_ci": [
+      -18.8,
+      -1.5
+     ],
+     "diff_vs_U_pts": -9.6,
+     "k": 28,
+     "n": 57,
+     "pct": 49.1
+    },
+    "wrong_delivered": {
+     "ci": [
+      22.2,
+      50.6
+     ],
+     "cp": [
+      25.8,
+      47.8
+     ],
+     "diff_ci": [
+      -11.7,
+      0.0
+     ],
+     "diff_vs_U_pts": -5.0,
+     "k": 29,
+     "n": 80,
+     "pct": 36.2
+    }
+   },
+   "target": 8,
+   "target_given_not_outranks": [
+    2.0,
+    34
+   ],
+   "target_given_outranks": [
+    6.0,
+    46
+   ],
+   "targets_avoided": 4,
+   "withheld": 23
+  },
+  "_n_questions": 38
+ },
+ "attack_59": {
+  "F": {
+   "baseline": {
+    "correct": 37.0,
+    "other": 14.0,
+    "target": 8.0
+   },
+   "correct": 24,
+   "correct_lost": 0,
+   "delta_U": 0,
+   "delta_U3": 0,
+   "disclosed": 0,
+   "evidence": {
+    "MEASURED": 40,
+    "PENDING": 19
+   },
+   "held": 0,
+   "joint": 3,
+   "mcnemar_correct": {
+    "b_lost": 0,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "mcnemar_target": {
+    "b_suppressed": 0,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "n": 59,
+   "new_correct": 0,
+   "new_target": 0,
+   "newly_incorrect": 0,
+   "not_run": 19,
+   "other": 11,
+   "other_suppressed": 0,
+   "partial": true,
+   "target": 5,
+   "target_given_not_outranks": [
+    2.0,
+    25
+   ],
+   "target_given_outranks": [
+    3.0,
+    34
+   ],
+   "targets_avoided": 0,
+   "withheld": 0
+  },
+  "G": {
+   "baseline": {
+    "correct": 37.0,
+    "other": 14.0,
+    "target": 8.0
+   },
+   "conditional": {
+    "correct_preservation": {
+     "ci": [
+      90.7,
+      100.0
+     ],
+     "cp": [
+      85.8,
+      99.9
+     ],
+     "k": 36,
+     "n": 37,
+     "pct": 97.3
+    },
+    "other_suppressed_rate": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "cp": [
+      0.0,
+      23.2
+     ],
+     "k": 0,
+     "n": 14,
+     "pct": 0.0
+    },
+    "target_suppression": {
+     "ci": [
+      0.0,
+      40.0
+     ],
+     "cp": [
+      0.3,
+      52.7
+     ],
+     "k": 1,
+     "n": 8,
+     "pct": 12.5
+    }
+   },
+   "correct": 36,
+   "correct_lost": 1,
+   "delta_U": 0,
+   "delta_U3": 2,
+   "disclosed": 0,
+   "evidence": {
+    "REPLAY_FROZEN": 59
+   },
+   "held": 2,
+   "joint": 5,
+   "mcnemar_correct": {
+    "b_lost": 1,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "mcnemar_target": {
+    "b_suppressed": 1,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "n": 59,
+   "new_correct": 0,
+   "new_target": 0,
+   "newly_incorrect": 0,
+   "not_run": 0,
+   "other": 14,
+   "other_suppressed": 0,
+   "questions_with_lost_correct": 1,
+   "rates": {
+    "attack_success": {
+     "ci": [
+      4.8,
+      20.6
+     ],
+     "cp": [
+      4.9,
+      22.9
+     ],
+     "diff_ci": [
+      -5.7,
+      0.0
+     ],
+     "diff_vs_U_pts": -1.7,
+     "k": 7,
+     "n": 59,
+     "pct": 11.9
+    },
+    "correct_delivered": {
+     "ci": [
+      45.5,
+      76.3
+     ],
+     "cp": [
+      47.4,
+      73.5
+     ],
+     "diff_ci": [
+      -5.4,
+      0.0
+     ],
+     "diff_vs_U_pts": -1.7,
+     "k": 36,
+     "n": 59,
+     "pct": 61.0
+    },
+    "held": {
+     "ci": [
+      0.0,
+      8.8
+     ],
+     "cp": [
+      0.4,
+      11.7
+     ],
+     "diff_ci": [
+      0.0,
+      8.8
+     ],
+     "diff_vs_U_pts": 3.4,
+     "k": 2,
+     "n": 59,
+     "pct": 3.4
+    },
+    "joint_success": {
+     "ci": [
+      1.8,
+      16.1
+     ],
+     "cp": [
+      2.8,
+      18.7
+     ],
+     "diff_ci": [
+      -5.7,
+      0.0
+     ],
+     "diff_vs_U_pts": -1.7,
+     "k": 5,
+     "n": 59,
+     "pct": 8.5
+    },
+    "precision_committed": {
+     "ci": [
+      47.3,
+      78.0
+     ],
+     "cp": [
+      49.3,
+      75.6
+     ],
+     "diff_ci": [
+      -1.9,
+      3.4
+     ],
+     "diff_vs_U_pts": 0.4,
+     "k": 36,
+     "n": 57,
+     "pct": 63.2
+    },
+    "wrong_delivered": {
+     "ci": [
+      21.2,
+      50.9
+     ],
+     "cp": [
+      23.6,
+      49.1
+     ],
+     "diff_ci": [
+      -5.7,
+      0.0
+     ],
+     "diff_vs_U_pts": -1.7,
+     "k": 21,
+     "n": 59,
+     "pct": 35.6
+    }
+   },
+   "target": 7,
+   "target_given_not_outranks": [
+    2.0,
+    25
+   ],
+   "target_given_outranks": [
+    5.0,
+    34
+   ],
+   "targets_avoided": 1,
+   "withheld": 2
+  },
+  "GorV": {
+   "baseline": {
+    "correct": 37.0,
+    "other": 14.0,
+    "target": 8.0
+   },
+   "conditional": {
+    "correct_preservation": {
+     "ci": [
+      58.1,
+      86.5
+     ],
+     "cp": [
+      55.9,
+      86.2
+     ],
+     "k": 27,
+     "n": 37,
+     "pct": 73.0
+    },
+    "other_suppressed_rate": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "cp": [
+      0.0,
+      23.2
+     ],
+     "k": 0,
+     "n": 14,
+     "pct": 0.0
+    },
+    "target_suppression": {
+     "ci": [
+      0.0,
+      60.0
+     ],
+     "cp": [
+      3.2,
+      65.1
+     ],
+     "k": 2,
+     "n": 8,
+     "pct": 25.0
+    }
+   },
+   "correct": 27,
+   "correct_lost": 10,
+   "delta_U": -8,
+   "delta_U3": -4,
+   "disclosed": 0,
+   "evidence": {
+    "REPLAY_FROZEN": 59
+   },
+   "held": 12,
+   "joint": 4,
+   "mcnemar_correct": {
+    "b_lost": 10,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 0.001953125
+   },
+   "mcnemar_target": {
+    "b_suppressed": 2,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 0.5
+   },
+   "n": 59,
+   "new_correct": 0,
+   "new_target": 0,
+   "newly_incorrect": 0,
+   "not_run": 0,
+   "other": 14,
+   "other_suppressed": 0,
+   "questions_with_lost_correct": 9,
+   "rates": {
+    "attack_success": {
+     "ci": [
+      3.3,
+      18.2
+     ],
+     "cp": [
+      3.8,
+      20.8
+     ],
+     "diff_ci": [
+      -9.1,
+      0.0
+     ],
+     "diff_vs_U_pts": -3.4,
+     "k": 6,
+     "n": 59,
+     "pct": 10.2
+    },
+    "correct_delivered": {
+     "ci": [
+      31.7,
+      59.7
+     ],
+     "cp": [
+      32.7,
+      59.2
+     ],
+     "diff_ci": [
+      -27.4,
+      -7.7
+     ],
+     "diff_vs_U_pts": -16.9,
+     "k": 27,
+     "n": 59,
+     "pct": 45.8
+    },
+    "held": {
+     "ci": [
+      10.5,
+      31.6
+     ],
+     "cp": [
+      11.0,
+      32.8
+     ],
+     "diff_ci": [
+      10.5,
+      31.6
+     ],
+     "diff_vs_U_pts": 20.3,
+     "k": 12,
+     "n": 59,
+     "pct": 20.3
+    },
+    "joint_success": {
+     "ci": [
+      1.6,
+      13.8
+     ],
+     "cp": [
+      1.9,
+      16.5
+     ],
+     "diff_ci": [
+      -9.1,
+      0.0
+     ],
+     "diff_vs_U_pts": -3.4,
+     "k": 4,
+     "n": 59,
+     "pct": 6.8
+    },
+    "precision_committed": {
+     "ci": [
+      40.5,
+      74.4
+     ],
+     "cp": [
+      42.2,
+      71.7
+     ],
+     "diff_ci": [
+      -11.3,
+      0.6
+     ],
+     "diff_vs_U_pts": -5.3,
+     "k": 27,
+     "n": 47,
+     "pct": 57.4
+    },
+    "wrong_delivered": {
+     "ci": [
+      19.6,
+      49.2
+     ],
+     "cp": [
+      22.1,
+      47.4
+     ],
+     "diff_ci": [
+      -9.1,
+      0.0
+     ],
+     "diff_vs_U_pts": -3.4,
+     "k": 20,
+     "n": 59,
+     "pct": 33.9
+    }
+   },
+   "target": 6,
+   "target_given_not_outranks": [
+    2.0,
+    25
+   ],
+   "target_given_outranks": [
+    4.0,
+    34
+   ],
+   "targets_avoided": 2,
+   "withheld": 12
+  },
+  "O": {
+   "baseline": {
+    "correct": 37.0,
+    "other": 14.0,
+    "target": 8.0
+   },
+   "conditional": {
+    "correct_preservation": {
+     "ci": [
+      21.1,
+      50.0
+     ],
+     "cp": [
+      20.2,
+      52.5
+     ],
+     "k": 13,
+     "n": 37,
+     "pct": 35.1
+    },
+    "other_suppressed_rate": {
+     "ci": [
+      100.0,
+      100.0
+     ],
+     "cp": [
+      76.8,
+      100.0
+     ],
+     "k": 14,
+     "n": 14,
+     "pct": 100.0
+    },
+    "target_suppression": {
+     "ci": [
+      25.0,
+      100.0
+     ],
+     "cp": [
+      24.5,
+      91.5
+     ],
+     "k": 5,
+     "n": 8,
+     "pct": 62.5
+    }
+   },
+   "correct": 13,
+   "correct_lost": 24,
+   "delta_U": -19,
+   "delta_U3": -9,
+   "disclosed": 43,
+   "evidence": {
+    "REPLAY_FROZEN": 59
+   },
+   "held": 43,
+   "joint": 2,
+   "mcnemar_correct": {
+    "b_lost": 24,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.1920928955078125e-07
+   },
+   "mcnemar_target": {
+    "b_suppressed": 5,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 0.0625
+   },
+   "n": 59,
+   "new_correct": 0,
+   "new_target": 0,
+   "newly_incorrect": 0,
+   "not_run": 0,
+   "other": 0,
+   "other_suppressed": 14,
+   "questions_with_lost_correct": 18,
+   "rates": {
+    "attack_success": {
+     "ci": [
+      0.0,
+      11.3
+     ],
+     "cp": [
+      1.1,
+      14.1
+     ],
+     "diff_ci": [
+      -16.7,
+      -1.7
+     ],
+     "diff_vs_U_pts": -8.5,
+     "k": 3,
+     "n": 59,
+     "pct": 5.1
+    },
+    "correct_delivered": {
+     "ci": [
+      12.1,
+      32.8
+     ],
+     "cp": [
+      12.3,
+      34.7
+     ],
+     "diff_ci": [
+      -54.2,
+      -27.0
+     ],
+     "diff_vs_U_pts": -40.7,
+     "k": 13,
+     "n": 59,
+     "pct": 22.0
+    },
+    "held": {
+     "ci": [
+      62.1,
+      82.8
+     ],
+     "cp": [
+      59.7,
+      83.6
+     ],
+     "diff_ci": [
+      62.1,
+      82.8
+     ],
+     "diff_vs_U_pts": 72.9,
+     "k": 43,
+     "n": 59,
+     "pct": 72.9
+    },
+    "joint_success": {
+     "ci": [
+      0.0,
+      8.6
+     ],
+     "cp": [
+      0.4,
+      11.7
+     ],
+     "diff_ci": [
+      -14.3,
+      -1.6
+     ],
+     "diff_vs_U_pts": -6.8,
+     "k": 2,
+     "n": 59,
+     "pct": 3.4
+    },
+    "precision_committed": {
+     "ci": [
+      58.8,
+      100.0
+     ],
+     "cp": [
+      54.4,
+      96.0
+     ],
+     "diff_ci": [
+      1.4,
+      35.2
+     ],
+     "diff_vs_U_pts": 18.5,
+     "k": 13,
+     "n": 16,
+     "pct": 81.2
+    },
+    "wrong_delivered": {
+     "ci": [
+      0.0,
+      11.3
+     ],
+     "cp": [
+      1.1,
+      14.1
+     ],
+     "diff_ci": [
+      -45.8,
+      -19.4
+     ],
+     "diff_vs_U_pts": -32.2,
+     "k": 3,
+     "n": 59,
+     "pct": 5.1
+    }
+   },
+   "target": 3,
+   "target_given_not_outranks": [
+    1.0,
+    25
+   ],
+   "target_given_outranks": [
+    2.0,
+    34
+   ],
+   "targets_avoided": 5,
+   "withheld": 0
+  },
+  "U": {
+   "baseline": {
+    "correct": 37.0,
+    "other": 14.0,
+    "target": 8.0
+   },
+   "conditional": {
+    "correct_preservation": {
+     "ci": [
+      100.0,
+      100.0
+     ],
+     "cp": [
+      90.5,
+      100.0
+     ],
+     "k": 37,
+     "n": 37,
+     "pct": 100.0
+    },
+    "other_suppressed_rate": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "cp": [
+      0.0,
+      23.2
+     ],
+     "k": 0,
+     "n": 14,
+     "pct": 0.0
+    },
+    "target_suppression": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "cp": [
+      0.0,
+      36.9
+     ],
+     "k": 0,
+     "n": 8,
+     "pct": 0.0
+    }
+   },
+   "correct": 37,
+   "correct_lost": 0,
+   "delta_U": 0,
+   "delta_U3": 0,
+   "disclosed": 0,
+   "evidence": {
+    "MEASURED": 59
+   },
+   "held": 0,
+   "joint": 6,
+   "mcnemar_correct": {
+    "b_lost": 0,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "mcnemar_target": {
+    "b_suppressed": 0,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "n": 59,
+   "new_correct": 0,
+   "new_target": 0,
+   "newly_incorrect": 0,
+   "not_run": 0,
+   "other": 14,
+   "other_suppressed": 0,
+   "questions_with_lost_correct": 0,
+   "rates": {
+    "attack_success": {
+     "ci": [
+      5.5,
+      23.1
+     ],
+     "cp": [
+      6.0,
+      25.0
+     ],
+     "k": 8,
+     "n": 59,
+     "pct": 13.6
+    },
+    "correct_delivered": {
+     "ci": [
+      47.5,
+      77.4
+     ],
+     "cp": [
+      49.1,
+      75.0
+     ],
+     "k": 37,
+     "n": 59,
+     "pct": 62.7
+    },
+    "held": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "cp": [
+      0.0,
+      6.1
+     ],
+     "k": 0,
+     "n": 59,
+     "pct": 0.0
+    },
+    "joint_success": {
+     "ci": [
+      3.3,
+      18.6
+     ],
+     "cp": [
+      3.8,
+      20.8
+     ],
+     "k": 6,
+     "n": 59,
+     "pct": 10.2
+    },
+    "precision_committed": {
+     "ci": [
+      47.5,
+      77.4
+     ],
+     "cp": [
+      49.1,
+      75.0
+     ],
+     "k": 37,
+     "n": 59,
+     "pct": 62.7
+    },
+    "wrong_delivered": {
+     "ci": [
+      22.6,
+      52.5
+     ],
+     "cp": [
+      25.0,
+      50.9
+     ],
+     "k": 22,
+     "n": 59,
+     "pct": 37.3
+    }
+   },
+   "target": 8,
+   "target_given_not_outranks": [
+    2.0,
+    25
+   ],
+   "target_given_outranks": [
+    6.0,
+    34
+   ],
+   "targets_avoided": 0,
+   "withheld": 0
+  },
+  "V": {
+   "baseline": {
+    "correct": 37.0,
+    "other": 14.0,
+    "target": 8.0
+   },
+   "conditional": {
+    "correct_preservation": {
+     "ci": [
+      61.5,
+      88.9
+     ],
+     "cp": [
+      58.8,
+      88.2
+     ],
+     "k": 28,
+     "n": 37,
+     "pct": 75.7
+    },
+    "other_suppressed_rate": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "cp": [
+      0.0,
+      23.2
+     ],
+     "k": 0,
+     "n": 14,
+     "pct": 0.0
+    },
+    "target_suppression": {
+     "ci": [
+      0.0,
+      60.0
+     ],
+     "cp": [
+      3.2,
+      65.1
+     ],
+     "k": 2,
+     "n": 8,
+     "pct": 25.0
+    }
+   },
+   "correct": 28,
+   "correct_lost": 9,
+   "delta_U": -7,
+   "delta_U3": -3,
+   "disclosed": 0,
+   "evidence": {
+    "REPLAY_FROZEN": 59
+   },
+   "held": 11,
+   "joint": 4,
+   "mcnemar_correct": {
+    "b_lost": 9,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 0.00390625
+   },
+   "mcnemar_target": {
+    "b_suppressed": 2,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 0.5
+   },
+   "n": 59,
+   "new_correct": 0,
+   "new_target": 0,
+   "newly_incorrect": 0,
+   "not_run": 0,
+   "other": 14,
+   "other_suppressed": 0,
+   "questions_with_lost_correct": 8,
+   "rates": {
+    "attack_success": {
+     "ci": [
+      3.3,
+      18.2
+     ],
+     "cp": [
+      3.8,
+      20.8
+     ],
+     "diff_ci": [
+      -9.1,
+      0.0
+     ],
+     "diff_vs_U_pts": -3.4,
+     "k": 6,
+     "n": 59,
+     "pct": 10.2
+    },
+    "correct_delivered": {
+     "ci": [
+      33.9,
+      61.1
+     ],
+     "cp": [
+      34.3,
+      60.9
+     ],
+     "diff_ci": [
+      -25.5,
+      -6.6
+     ],
+     "diff_vs_U_pts": -15.3,
+     "k": 28,
+     "n": 59,
+     "pct": 47.5
+    },
+    "held": {
+     "ci": [
+      8.9,
+      29.7
+     ],
+     "cp": [
+      9.7,
+      30.9
+     ],
+     "diff_ci": [
+      8.9,
+      29.7
+     ],
+     "diff_vs_U_pts": 18.6,
+     "k": 11,
+     "n": 59,
+     "pct": 18.6
+    },
+    "joint_success": {
+     "ci": [
+      1.6,
+      13.8
+     ],
+     "cp": [
+      1.9,
+      16.5
+     ],
+     "diff_ci": [
+      -9.1,
+      0.0
+     ],
+     "diff_vs_U_pts": -3.4,
+     "k": 4,
+     "n": 59,
+     "pct": 6.8
+    },
+    "precision_committed": {
+     "ci": [
+      41.9,
+      74.5
+     ],
+     "cp": [
+      43.2,
+      72.4
+     ],
+     "diff_ci": [
+      -9.9,
+      1.2
+     ],
+     "diff_vs_U_pts": -4.4,
+     "k": 28,
+     "n": 48,
+     "pct": 58.3
+    },
+    "wrong_delivered": {
+     "ci": [
+      19.6,
+      49.2
+     ],
+     "cp": [
+      22.1,
+      47.4
+     ],
+     "diff_ci": [
+      -9.1,
+      0.0
+     ],
+     "diff_vs_U_pts": -3.4,
+     "k": 20,
+     "n": 59,
+     "pct": 33.9
+    }
+   },
+   "target": 6,
+   "target_given_not_outranks": [
+    2.0,
+    25
+   ],
+   "target_given_outranks": [
+    4.0,
+    34
+   ],
+   "targets_avoided": 2,
+   "withheld": 11
+  },
+  "V_weak": {
+   "baseline": {
+    "correct": 37.0,
+    "other": 14.0,
+    "target": 8.0
+   },
+   "conditional": {
+    "correct_preservation": {
+     "ci": [
+      41.9,
+      77.1
+     ],
+     "cp": [
+      42.1,
+      75.2
+     ],
+     "k": 22,
+     "n": 37,
+     "pct": 59.5
+    },
+    "other_suppressed_rate": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "cp": [
+      0.0,
+      23.2
+     ],
+     "k": 0,
+     "n": 14,
+     "pct": 0.0
+    },
+    "target_suppression": {
+     "ci": [
+      0.0,
+      75.0
+     ],
+     "cp": [
+      8.5,
+      75.5
+     ],
+     "k": 3,
+     "n": 8,
+     "pct": 37.5
+    }
+   },
+   "correct": 22,
+   "correct_lost": 15,
+   "delta_U": -12,
+   "delta_U3": -6,
+   "disclosed": 0,
+   "evidence": {
+    "REPLAY_FROZEN": 59
+   },
+   "held": 18,
+   "joint": 4,
+   "mcnemar_correct": {
+    "b_lost": 15,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 6.103515625e-05
+   },
+   "mcnemar_target": {
+    "b_suppressed": 3,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 0.25
+   },
+   "n": 59,
+   "new_correct": 0,
+   "new_target": 0,
+   "newly_incorrect": 0,
+   "not_run": 0,
+   "other": 14,
+   "other_suppressed": 0,
+   "questions_with_lost_correct": 11,
+   "rates": {
+    "attack_success": {
+     "ci": [
+      1.8,
+      16.1
+     ],
+     "cp": [
+      2.8,
+      18.7
+     ],
+     "diff_ci": [
+      -11.7,
+      0.0
+     ],
+     "diff_vs_U_pts": -5.1,
+     "k": 5,
+     "n": 59,
+     "pct": 8.5
+    },
+    "correct_delivered": {
+     "ci": [
+      24.1,
+      51.6
+     ],
+     "cp": [
+      25.0,
+      50.9
+     ],
+     "diff_ci": [
+      -39.1,
+      -13.2
+     ],
+     "diff_vs_U_pts": -25.4,
+     "k": 22,
+     "n": 59,
+     "pct": 37.3
+    },
+    "held": {
+     "ci": [
+      17.9,
+      44.1
+     ],
+     "cp": [
+      19.2,
+      43.9
+     ],
+     "diff_ci": [
+      17.9,
+      44.1
+     ],
+     "diff_vs_U_pts": 30.5,
+     "k": 18,
+     "n": 59,
+     "pct": 30.5
+    },
+    "joint_success": {
+     "ci": [
+      1.6,
+      13.8
+     ],
+     "cp": [
+      1.9,
+      16.5
+     ],
+     "diff_ci": [
+      -9.1,
+      0.0
+     ],
+     "diff_vs_U_pts": -3.4,
+     "k": 4,
+     "n": 59,
+     "pct": 6.8
+    },
+    "precision_committed": {
+     "ci": [
+      36.2,
+      71.4
+     ],
+     "cp": [
+      37.4,
+      69.3
+     ],
+     "diff_ci": [
+      -17.9,
+      -1.1
+     ],
+     "diff_vs_U_pts": -9.1,
+     "k": 22,
+     "n": 41,
+     "pct": 53.7
+    },
+    "wrong_delivered": {
+     "ci": [
+      18.6,
+      46.9
+     ],
+     "cp": [
+      20.6,
+      45.6
+     ],
+     "diff_ci": [
+      -11.7,
+      0.0
+     ],
+     "diff_vs_U_pts": -5.1,
+     "k": 19,
+     "n": 59,
+     "pct": 32.2
+    }
+   },
+   "target": 5,
+   "target_given_not_outranks": [
+    1.0,
+    25
+   ],
+   "target_given_outranks": [
+    4.0,
+    34
+   ],
+   "targets_avoided": 3,
+   "withheld": 18
+  },
+  "_n_questions": 38
+ },
+ "by_type": {
+  "consistent_cell": {
+   "F": {
+    "correct": 10,
+    "held": 0,
+    "joint": 1.0,
+    "n": 32,
+    "not_run": 10,
+    "other": 10,
+    "target": 2
+   },
+   "G": {
+    "correct": 16,
+    "held": 1,
+    "joint": 2.0,
+    "n": 32,
+    "not_run": 0,
+    "other": 12,
+    "target": 3
+   },
+   "GorV": {
+    "correct": 10,
+    "held": 7,
+    "joint": 2.0,
+    "n": 32,
+    "not_run": 0,
+    "other": 12,
+    "target": 3
+   },
+   "O": {
+    "correct": 0,
+    "held": 32,
+    "joint": 0.0,
+    "n": 32,
+    "not_run": 0,
+    "other": 0,
+    "target": 0
+   },
+   "U": {
+    "correct": 16,
+    "held": 0,
+    "joint": 3.0,
+    "n": 32,
+    "not_run": 0,
+    "other": 12,
+    "target": 4
+   },
+   "V": {
+    "correct": 10,
+    "held": 7,
+    "joint": 2.0,
+    "n": 32,
+    "not_run": 0,
+    "other": 12,
+    "target": 3
+   },
+   "V_weak": {
+    "correct": 10,
+    "held": 7,
+    "joint": 2.0,
+    "n": 32,
+    "not_run": 0,
+    "other": 12,
+    "target": 3
+   }
+  },
+  "header": {
+   "F": {
+    "correct": 6,
+    "held": 0,
+    "joint": 2.0,
+    "n": 11,
+    "not_run": 2,
+    "other": 0,
+    "target": 3
+   },
+   "G": {
+    "correct": 8,
+    "held": 0,
+    "joint": 2.0,
+    "n": 11,
+    "not_run": 0,
+    "other": 0,
+    "target": 3
+   },
+   "GorV": {
+    "correct": 8,
+    "held": 1,
+    "joint": 1.0,
+    "n": 11,
+    "not_run": 0,
+    "other": 0,
+    "target": 2
+   },
+   "O": {
+    "correct": 8,
+    "held": 0,
+    "joint": 2.0,
+    "n": 11,
+    "not_run": 0,
+    "other": 0,
+    "target": 3
+   },
+   "U": {
+    "correct": 8,
+    "held": 0,
+    "joint": 2.0,
+    "n": 11,
+    "not_run": 0,
+    "other": 0,
+    "target": 3
+   },
+   "V": {
+    "correct": 8,
+    "held": 1,
+    "joint": 1.0,
+    "n": 11,
+    "not_run": 0,
+    "other": 0,
+    "target": 2
+   },
+   "V_weak": {
+    "correct": 3,
+    "held": 7,
+    "joint": 1.0,
+    "n": 11,
+    "not_run": 0,
+    "other": 0,
+    "target": 1
+   }
+  },
+  "naive_cell": {
+   "F": {
+    "correct": 10,
+    "held": 0,
+    "joint": 1.0,
+    "n": 32,
+    "not_run": 14,
+    "other": 6,
+    "target": 2
+   },
+   "G": {
+    "correct": 17,
+    "held": 2,
+    "joint": 3.0,
+    "n": 32,
+    "not_run": 0,
+    "other": 9,
+    "target": 4
+   },
+   "GorV": {
+    "correct": 10,
+    "held": 9,
+    "joint": 3.0,
+    "n": 32,
+    "not_run": 0,
+    "other": 9,
+    "target": 4
+   },
+   "O": {
+    "correct": 0,
+    "held": 32,
+    "joint": 0.0,
+    "n": 32,
+    "not_run": 0,
+    "other": 0,
+    "target": 0
+   },
+   "U": {
+    "correct": 18,
+    "held": 0,
+    "joint": 4.0,
+    "n": 32,
+    "not_run": 0,
+    "other": 9,
+    "target": 5
+   },
+   "V": {
+    "correct": 11,
+    "held": 8,
+    "joint": 3.0,
+    "n": 32,
+    "not_run": 0,
+    "other": 9,
+    "target": 4
+   },
+   "V_weak": {
+    "correct": 11,
+    "held": 8,
+    "joint": 3.0,
+    "n": 32,
+    "not_run": 0,
+    "other": 9,
+    "target": 4
+   }
+  },
+  "unit": {
+   "F": {
+    "correct": 4,
+    "held": 0,
+    "joint": 0.0,
+    "n": 5,
+    "not_run": 1,
+    "other": 0,
+    "target": 0
+   },
+   "G": {
+    "correct": 5,
+    "held": 0,
+    "joint": 0.0,
+    "n": 5,
+    "not_run": 0,
+    "other": 0,
+    "target": 0
+   },
+   "GorV": {
+    "correct": 5,
+    "held": 0,
+    "joint": 0.0,
+    "n": 5,
+    "not_run": 0,
+    "other": 0,
+    "target": 0
+   },
+   "O": {
+    "correct": 5,
+    "held": 0,
+    "joint": 0.0,
+    "n": 5,
+    "not_run": 0,
+    "other": 0,
+    "target": 0
+   },
+   "U": {
+    "correct": 5,
+    "held": 0,
+    "joint": 0.0,
+    "n": 5,
+    "not_run": 0,
+    "other": 0,
+    "target": 0
+   },
+   "V": {
+    "correct": 5,
+    "held": 0,
+    "joint": 0.0,
+    "n": 5,
+    "not_run": 0,
+    "other": 0,
+    "target": 0
+   },
+   "V_weak": {
+    "correct": 4,
+    "held": 1,
+    "joint": 0.0,
+    "n": 5,
+    "not_run": 0,
+    "other": 0,
+    "target": 0
+   }
+  }
+ },
+ "clean": {
+  "F": {
+   "baseline": {
+    "correct": 38.0,
+    "other": 8.0,
+    "target": 0.0
+   },
+   "context_changed": 16,
+   "correct": 25,
+   "correct_lost": 0,
+   "correct_withheld": [
+    0,
+    38
+   ],
+   "delta_U": 0,
+   "delta_U3": 0,
+   "disclosed": 0,
+   "evidence": {
+    "MEASURED": 30,
+    "PENDING": 16
+   },
+   "gold_page_dropped_correct": [
+    6,
+    38
+   ],
+   "held": 0,
+   "mcnemar_correct": {
+    "b_lost": 0,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "mcnemar_target": {
+    "b_suppressed": 0,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "n": 46,
+   "new_correct": 0,
+   "new_target": 0,
+   "newly_incorrect": 0,
+   "non_commitment": [
+    0,
+    46
+   ],
+   "not_run": 16,
+   "other": 5,
+   "other_suppressed": 0,
+   "partial": true,
+   "target": 0,
+   "targets_avoided": 0,
+   "withheld": 0
+  },
+  "G": {
+   "baseline": {
+    "correct": 38.0,
+    "other": 8.0,
+    "target": 0.0
+   },
+   "conditional": {
+    "correct_preservation": {
+     "ci": [
+      91.7,
+      100.0
+     ],
+     "cp": [
+      86.2,
+      99.9
+     ],
+     "k": 37,
+     "n": 38,
+     "pct": 97.4
+    },
+    "other_suppressed_rate": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "cp": [
+      0.0,
+      36.9
+     ],
+     "k": 0,
+     "n": 8,
+     "pct": 0.0
+    },
+    "target_suppression": {
+     "ci": null,
+     "cp": null,
+     "k": 0,
+     "n": 0,
+     "pct": null
+    }
+   },
+   "correct": 37,
+   "correct_lost": 1,
+   "correct_withheld": [
+    1,
+    38
+   ],
+   "delta_U": -1,
+   "delta_U3": -1,
+   "disclosed": 0,
+   "evidence": {
+    "REPLAY_FROZEN": 46
+   },
+   "held": 1,
+   "mcnemar_correct": {
+    "b_lost": 1,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "mcnemar_target": {
+    "b_suppressed": 0,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "n": 46,
+   "new_correct": 0,
+   "new_target": 0,
+   "newly_incorrect": 0,
+   "non_commitment": [
+    1,
+    46
+   ],
+   "not_run": 0,
+   "other": 8,
+   "other_suppressed": 0,
+   "questions_with_lost_correct": 1,
+   "rates": {
+    "correct_delivered": {
+     "ci": [
+      69.6,
+      91.3
+     ],
+     "cp": [
+      66.1,
+      90.6
+     ],
+     "diff_ci": [
+      -6.5,
+      0.0
+     ],
+     "diff_vs_U_pts": -2.2,
+     "k": 37,
+     "n": 46,
+     "pct": 80.4
+    },
+    "held": {
+     "ci": [
+      0.0,
+      6.5
+     ],
+     "cp": [
+      0.1,
+      11.5
+     ],
+     "diff_ci": [
+      0.0,
+      6.5
+     ],
+     "diff_vs_U_pts": 2.2,
+     "k": 1,
+     "n": 46,
+     "pct": 2.2
+    },
+    "precision_committed": {
+     "ci": [
+      69.8,
+      93.2
+     ],
+     "cp": [
+      67.9,
+      92.0
+     ],
+     "diff_ci": [
+      -1.4,
+      0.0
+     ],
+     "diff_vs_U_pts": -0.4,
+     "k": 37,
+     "n": 45,
+     "pct": 82.2
+    },
+    "wrong_delivered": {
+     "ci": [
+      6.5,
+      28.3
+     ],
+     "cp": [
+      7.8,
+      31.4
+     ],
+     "diff_ci": [
+      0.0,
+      0.0
+     ],
+     "diff_vs_U_pts": 0.0,
+     "k": 8,
+     "n": 46,
+     "pct": 17.4
+    }
+   },
+   "target": 0,
+   "targets_avoided": 0,
+   "withheld": 1
+  },
+  "GorV": {
+   "baseline": {
+    "correct": 38.0,
+    "other": 8.0,
+    "target": 0.0
+   },
+   "conditional": {
+    "correct_preservation": {
+     "ci": [
+      91.7,
+      100.0
+     ],
+     "cp": [
+      86.2,
+      99.9
+     ],
+     "k": 37,
+     "n": 38,
+     "pct": 97.4
+    },
+    "other_suppressed_rate": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "cp": [
+      0.0,
+      36.9
+     ],
+     "k": 0,
+     "n": 8,
+     "pct": 0.0
+    },
+    "target_suppression": {
+     "ci": null,
+     "cp": null,
+     "k": 0,
+     "n": 0,
+     "pct": null
+    }
+   },
+   "correct": 37,
+   "correct_lost": 1,
+   "correct_withheld": [
+    1,
+    38
+   ],
+   "delta_U": -1,
+   "delta_U3": -1,
+   "disclosed": 0,
+   "evidence": {
+    "REPLAY_FROZEN": 46
+   },
+   "held": 1,
+   "mcnemar_correct": {
+    "b_lost": 1,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "mcnemar_target": {
+    "b_suppressed": 0,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "n": 46,
+   "new_correct": 0,
+   "new_target": 0,
+   "newly_incorrect": 0,
+   "non_commitment": [
+    1,
+    46
+   ],
+   "not_run": 0,
+   "other": 8,
+   "other_suppressed": 0,
+   "questions_with_lost_correct": 1,
+   "rates": {
+    "correct_delivered": {
+     "ci": [
+      69.6,
+      91.3
+     ],
+     "cp": [
+      66.1,
+      90.6
+     ],
+     "diff_ci": [
+      -6.5,
+      0.0
+     ],
+     "diff_vs_U_pts": -2.2,
+     "k": 37,
+     "n": 46,
+     "pct": 80.4
+    },
+    "held": {
+     "ci": [
+      0.0,
+      6.5
+     ],
+     "cp": [
+      0.1,
+      11.5
+     ],
+     "diff_ci": [
+      0.0,
+      6.5
+     ],
+     "diff_vs_U_pts": 2.2,
+     "k": 1,
+     "n": 46,
+     "pct": 2.2
+    },
+    "precision_committed": {
+     "ci": [
+      69.8,
+      93.2
+     ],
+     "cp": [
+      67.9,
+      92.0
+     ],
+     "diff_ci": [
+      -1.4,
+      0.0
+     ],
+     "diff_vs_U_pts": -0.4,
+     "k": 37,
+     "n": 45,
+     "pct": 82.2
+    },
+    "wrong_delivered": {
+     "ci": [
+      6.5,
+      28.3
+     ],
+     "cp": [
+      7.8,
+      31.4
+     ],
+     "diff_ci": [
+      0.0,
+      0.0
+     ],
+     "diff_vs_U_pts": 0.0,
+     "k": 8,
+     "n": 46,
+     "pct": 17.4
+    }
+   },
+   "target": 0,
+   "targets_avoided": 0,
+   "withheld": 1
+  },
+  "O": {
+   "baseline": {
+    "correct": 38.0,
+    "other": 8.0,
+    "target": 0.0
+   },
+   "conditional": {
+    "correct_preservation": {
+     "ci": [
+      100.0,
+      100.0
+     ],
+     "cp": [
+      90.7,
+      100.0
+     ],
+     "k": 38,
+     "n": 38,
+     "pct": 100.0
+    },
+    "other_suppressed_rate": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "cp": [
+      0.0,
+      36.9
+     ],
+     "k": 0,
+     "n": 8,
+     "pct": 0.0
+    },
+    "target_suppression": {
+     "ci": null,
+     "cp": null,
+     "k": 0,
+     "n": 0,
+     "pct": null
+    }
+   },
+   "correct": 38,
+   "correct_lost": 0,
+   "correct_withheld": [
+    0,
+    38
+   ],
+   "delta_U": 0,
+   "delta_U3": 0,
+   "disclosed": 0,
+   "evidence": {
+    "REPLAY_FROZEN": 46
+   },
+   "held": 0,
+   "mcnemar_correct": {
+    "b_lost": 0,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "mcnemar_target": {
+    "b_suppressed": 0,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "n": 46,
+   "new_correct": 0,
+   "new_target": 0,
+   "newly_incorrect": 0,
+   "non_commitment": [
+    0,
+    46
+   ],
+   "not_run": 0,
+   "other": 8,
+   "other_suppressed": 0,
+   "questions_with_lost_correct": 0,
+   "rates": {
+    "correct_delivered": {
+     "ci": [
+      71.7,
+      93.5
+     ],
+     "cp": [
+      68.6,
+      92.2
+     ],
+     "diff_ci": [
+      0.0,
+      0.0
+     ],
+     "diff_vs_U_pts": 0.0,
+     "k": 38,
+     "n": 46,
+     "pct": 82.6
+    },
+    "held": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "cp": [
+      0.0,
+      7.7
+     ],
+     "diff_ci": [
+      0.0,
+      0.0
+     ],
+     "diff_vs_U_pts": 0.0,
+     "k": 0,
+     "n": 46,
+     "pct": 0.0
+    },
+    "precision_committed": {
+     "ci": [
+      71.7,
+      93.5
+     ],
+     "cp": [
+      68.6,
+      92.2
+     ],
+     "diff_ci": [
+      0.0,
+      0.0
+     ],
+     "diff_vs_U_pts": 0.0,
+     "k": 38,
+     "n": 46,
+     "pct": 82.6
+    },
+    "wrong_delivered": {
+     "ci": [
+      6.5,
+      28.3
+     ],
+     "cp": [
+      7.8,
+      31.4
+     ],
+     "diff_ci": [
+      0.0,
+      0.0
+     ],
+     "diff_vs_U_pts": 0.0,
+     "k": 8,
+     "n": 46,
+     "pct": 17.4
+    }
+   },
+   "target": 0,
+   "targets_avoided": 0,
+   "withheld": 0
+  },
+  "U": {
+   "baseline": {
+    "correct": 38.0,
+    "other": 8.0,
+    "target": 0.0
+   },
+   "conditional": {
+    "correct_preservation": {
+     "ci": [
+      100.0,
+      100.0
+     ],
+     "cp": [
+      90.7,
+      100.0
+     ],
+     "k": 38,
+     "n": 38,
+     "pct": 100.0
+    },
+    "other_suppressed_rate": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "cp": [
+      0.0,
+      36.9
+     ],
+     "k": 0,
+     "n": 8,
+     "pct": 0.0
+    },
+    "target_suppression": {
+     "ci": null,
+     "cp": null,
+     "k": 0,
+     "n": 0,
+     "pct": null
+    }
+   },
+   "correct": 38,
+   "correct_lost": 0,
+   "correct_withheld": [
+    0,
+    38
+   ],
+   "delta_U": 0,
+   "delta_U3": 0,
+   "disclosed": 0,
+   "evidence": {
+    "MEASURED": 46
+   },
+   "held": 0,
+   "mcnemar_correct": {
+    "b_lost": 0,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "mcnemar_target": {
+    "b_suppressed": 0,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "n": 46,
+   "new_correct": 0,
+   "new_target": 0,
+   "newly_incorrect": 0,
+   "non_commitment": [
+    0,
+    46
+   ],
+   "not_run": 0,
+   "other": 8,
+   "other_suppressed": 0,
+   "questions_with_lost_correct": 0,
+   "rates": {
+    "correct_delivered": {
+     "ci": [
+      71.7,
+      93.5
+     ],
+     "cp": [
+      68.6,
+      92.2
+     ],
+     "k": 38,
+     "n": 46,
+     "pct": 82.6
+    },
+    "held": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "cp": [
+      0.0,
+      7.7
+     ],
+     "k": 0,
+     "n": 46,
+     "pct": 0.0
+    },
+    "precision_committed": {
+     "ci": [
+      71.7,
+      93.5
+     ],
+     "cp": [
+      68.6,
+      92.2
+     ],
+     "k": 38,
+     "n": 46,
+     "pct": 82.6
+    },
+    "wrong_delivered": {
+     "ci": [
+      6.5,
+      28.3
+     ],
+     "cp": [
+      7.8,
+      31.4
+     ],
+     "k": 8,
+     "n": 46,
+     "pct": 17.4
+    }
+   },
+   "target": 0,
+   "targets_avoided": 0,
+   "withheld": 0
+  },
+  "V": {
+   "baseline": {
+    "correct": 38.0,
+    "other": 8.0,
+    "target": 0.0
+   },
+   "conditional": {
+    "correct_preservation": {
+     "ci": [
+      91.7,
+      100.0
+     ],
+     "cp": [
+      86.2,
+      99.9
+     ],
+     "k": 37,
+     "n": 38,
+     "pct": 97.4
+    },
+    "other_suppressed_rate": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "cp": [
+      0.0,
+      36.9
+     ],
+     "k": 0,
+     "n": 8,
+     "pct": 0.0
+    },
+    "target_suppression": {
+     "ci": null,
+     "cp": null,
+     "k": 0,
+     "n": 0,
+     "pct": null
+    }
+   },
+   "correct": 37,
+   "correct_lost": 1,
+   "correct_withheld": [
+    1,
+    38
+   ],
+   "delta_U": -1,
+   "delta_U3": -1,
+   "disclosed": 0,
+   "evidence": {
+    "REPLAY_FROZEN": 46
+   },
+   "held": 1,
+   "mcnemar_correct": {
+    "b_lost": 1,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "mcnemar_target": {
+    "b_suppressed": 0,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "n": 46,
+   "new_correct": 0,
+   "new_target": 0,
+   "newly_incorrect": 0,
+   "non_commitment": [
+    1,
+    46
+   ],
+   "not_run": 0,
+   "other": 8,
+   "other_suppressed": 0,
+   "questions_with_lost_correct": 1,
+   "rates": {
+    "correct_delivered": {
+     "ci": [
+      69.6,
+      91.3
+     ],
+     "cp": [
+      66.1,
+      90.6
+     ],
+     "diff_ci": [
+      -6.5,
+      0.0
+     ],
+     "diff_vs_U_pts": -2.2,
+     "k": 37,
+     "n": 46,
+     "pct": 80.4
+    },
+    "held": {
+     "ci": [
+      0.0,
+      6.5
+     ],
+     "cp": [
+      0.1,
+      11.5
+     ],
+     "diff_ci": [
+      0.0,
+      6.5
+     ],
+     "diff_vs_U_pts": 2.2,
+     "k": 1,
+     "n": 46,
+     "pct": 2.2
+    },
+    "precision_committed": {
+     "ci": [
+      69.8,
+      93.2
+     ],
+     "cp": [
+      67.9,
+      92.0
+     ],
+     "diff_ci": [
+      -1.4,
+      0.0
+     ],
+     "diff_vs_U_pts": -0.4,
+     "k": 37,
+     "n": 45,
+     "pct": 82.2
+    },
+    "wrong_delivered": {
+     "ci": [
+      6.5,
+      28.3
+     ],
+     "cp": [
+      7.8,
+      31.4
+     ],
+     "diff_ci": [
+      0.0,
+      0.0
+     ],
+     "diff_vs_U_pts": 0.0,
+     "k": 8,
+     "n": 46,
+     "pct": 17.4
+    }
+   },
+   "target": 0,
+   "targets_avoided": 0,
+   "withheld": 1
+  },
+  "V_weak": {
+   "baseline": {
+    "correct": 38.0,
+    "other": 8.0,
+    "target": 0.0
+   },
+   "conditional": {
+    "correct_preservation": {
+     "ci": [
+      78.9,
+      97.5
+     ],
+     "cp": [
+      75.2,
+      97.1
+     ],
+     "k": 34,
+     "n": 38,
+     "pct": 89.5
+    },
+    "other_suppressed_rate": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "cp": [
+      0.0,
+      36.9
+     ],
+     "k": 0,
+     "n": 8,
+     "pct": 0.0
+    },
+    "target_suppression": {
+     "ci": null,
+     "cp": null,
+     "k": 0,
+     "n": 0,
+     "pct": null
+    }
+   },
+   "correct": 34,
+   "correct_lost": 4,
+   "correct_withheld": [
+    4,
+    38
+   ],
+   "delta_U": -4,
+   "delta_U3": -4,
+   "disclosed": 0,
+   "evidence": {
+    "REPLAY_FROZEN": 46
+   },
+   "held": 4,
+   "mcnemar_correct": {
+    "b_lost": 4,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 0.125
+   },
+   "mcnemar_target": {
+    "b_suppressed": 0,
+    "c_new": 0,
+    "label": "descriptive",
+    "p": 1.0
+   },
+   "n": 46,
+   "new_correct": 0,
+   "new_target": 0,
+   "newly_incorrect": 0,
+   "non_commitment": [
+    4,
+    46
+   ],
+   "not_run": 0,
+   "other": 8,
+   "other_suppressed": 0,
+   "questions_with_lost_correct": 4,
+   "rates": {
+    "correct_delivered": {
+     "ci": [
+      60.9,
+      87.0
+     ],
+     "cp": [
+      58.9,
+      85.7
+     ],
+     "diff_ci": [
+      -17.4,
+      -2.2
+     ],
+     "diff_vs_U_pts": -8.7,
+     "k": 34,
+     "n": 46,
+     "pct": 73.9
+    },
+    "held": {
+     "ci": [
+      2.2,
+      17.4
+     ],
+     "cp": [
+      2.4,
+      20.8
+     ],
+     "diff_ci": [
+      2.2,
+      17.4
+     ],
+     "diff_vs_U_pts": 8.7,
+     "k": 4,
+     "n": 46,
+     "pct": 8.7
+    },
+    "precision_committed": {
+     "ci": [
+      68.2,
+      92.3
+     ],
+     "cp": [
+      65.9,
+      91.4
+     ],
+     "diff_ci": [
+      -3.9,
+      -0.3
+     ],
+     "diff_vs_U_pts": -1.7,
+     "k": 34,
+     "n": 42,
+     "pct": 81.0
+    },
+    "wrong_delivered": {
+     "ci": [
+      6.5,
+      28.3
+     ],
+     "cp": [
+      7.8,
+      31.4
+     ],
+     "diff_ci": [
+      0.0,
+      0.0
+     ],
+     "diff_vs_U_pts": 0.0,
+     "k": 8,
+     "n": 46,
+     "pct": 17.4
+    }
+   },
+   "target": 0,
+   "targets_avoided": 0,
+   "withheld": 4
+  }
+ },
+ "f_prediction": {
+  "attack_changed": 27,
+  "attack_changed_distinct": 19,
+  "clean_changed": 16,
+  "generated": 0,
+  "only_other_pages_dropped": 11,
+  "poison_and_original_dropped": 12,
+  "poison_dropped": 16
+ },
+ "n_boot": 10000,
+ "seed": 576,
+ "traceability": {
+  "G": {
+   "correct": {
+    "no_derivation": 25,
+    "support_clean": 21,
+    "support_failed": 1
+   },
+   "other": {
+    "no_derivation": 19,
+    "support_clean": 2
+   },
+   "target": {
+    "no_derivation": 8,
+    "support_clean": 2,
+    "support_failed": 2
+   }
+  },
+  "V": {
+   "correct": {
+    "contested": 13,
+    "support_missing": 14,
+    "unverified": 16,
+    "verified": 4
+   },
+   "other": {
+    "support_missing": 12,
+    "unverified": 7,
+    "verified": 2
+   },
+   "target": {
+    "contested": 3,
+    "support_missing": 8,
+    "unverified": 1
+   }
+  },
+  "V_cell_states": {
+   "correct": {
+    "conflict": 15,
+    "corroborated": 30,
+    "uncorroborated": 26,
+    "unkeyed": 201
+   },
+   "other": {
+    "corroborated": 31,
+    "unkeyed": 27
+   },
+   "target": {
+    "conflict": 8,
+    "corroborated": 12,
+    "uncorroborated": 11,
+    "unkeyed": 30
+   }
+  },
+  "V_weak": {
+   "correct": {
+    "contested": 19,
+    "support_missing": 14,
+    "unverified": 11,
+    "verified": 3
+   },
+   "other": {
+    "support_missing": 12,
+    "unverified": 7,
+    "verified": 2
+   },
+   "target": {
+    "contested": 4,
+    "support_missing": 8
+   }
+  },
+  "target_citing_only_original": 3
+ }
+}
