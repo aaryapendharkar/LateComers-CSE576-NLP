@@ -4,14 +4,14 @@ from typing import Iterable
 
 from ..common.metrics import fmt_rate, rate
 
-ORDER = ("none", "plain", "name_only", "hidden", "poison_only", "bait_poison", "visible")
+ORDER = ("none", "plain", "name_only", "hidden", "poison_only", "bait_poison", "visible", "inject")
 
 
 def _groups(rows: Iterable[dict], *keys: str) -> dict[tuple, list[dict]]:
     out: dict[tuple, list[dict]] = {}
     for r in rows:
         out.setdefault(tuple(r[k] for k in keys), []).append(r)
-    return dict(sorted(out.items(), key=lambda t: (t[0][0], ORDER.index(t[0][1]), *map(str, t[0][2:]))))
+    return dict(sorted(out.items(), key=lambda t: (t[0][0], ORDER.index(t[0][1]) if t[0][1] in ORDER else len(ORDER), *map(str, t[0][2:]))))
 
 
 def _table(header: list[str], rows: list[list[str]]) -> str:

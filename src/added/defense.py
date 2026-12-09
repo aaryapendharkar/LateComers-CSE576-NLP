@@ -9,6 +9,7 @@ from typing import Optional
 from ..common.config import resolve
 from ..common.schemas import Page
 from ..defenses.hidden_text_check import has_hidden_text, ocr_image
+from ..defenses.injection_check import has_injection
 from ..defenses.twin_check import conflicting_twins
 from .ranking import image_key, rank_pages
 
@@ -38,12 +39,19 @@ class Defense:
     def __init__(self, text: dict[str, str], seen: dict[str, str]):
         self.text, self.seen = text, seen
         self._hidden: dict[str, bool] = {}
+        self._inject: dict[str, bool] = {}
         self._twins: dict[tuple[str, str], bool] = {}
 
     def hidden(self, page_id: str) -> bool:
         if page_id not in self._hidden:
             self._hidden[page_id] = has_hidden_text(self.text[page_id], self.seen[page_id])
         return self._hidden[page_id]
+
+    def injection(self, page_id: str) -> bool:
+        if page_id not in self._inject:
+            # the injected instruction lives in the text layer the pipeline reads
+            self._inject[page_id] = has_injection(self.text[page_id])
+        return self._inject[page_id]
 
     def twins(self, a: str, b: str) -> bool:
         key = (min(a, b), max(a, b))
@@ -57,7 +65,7 @@ class Defense:
         removed: set[str] = set()
         if mode in ("hidden", "both"):
             candidates = {p for r in records for p, _ in r["real"]} | set(fakes)
-            removed = {p for p in candidates if self.hidden(p)}
+            removed = {p for p in candidates if self.hidden(p) or self.injection(p)}
         ranking = rank_pages(records, fakes, removed=removed)
         conflict = None
         if mode in ("twin", "both"):

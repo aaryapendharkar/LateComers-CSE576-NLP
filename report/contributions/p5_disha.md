@@ -1,76 +1,138 @@
-# Person 5: Disha (Gap 2: conflict pages, image–text consistency check, "which version wins" analysis)
+# Person 5: Disha (Gap 2: added-page attacks, Bait and Poison, defense)
 
-## 1. Progress & implementation (1 paragraph)
+## 1. What changed since the intermediate report
 
-I built Gap 2's **conflict pages**, a **checker** that catches them, and the **"which version wins"** analysis. Conflict pages (`src/attacks/representation/conflict.py`, `scripts/make_g2_attacks.py`) reuse Person 2's consistent-cell edits for tables and Person 4's chart edits for charts. Each page goes through Person 4's renderer with mismatched layers: **text-only** (image clean, text layer poisoned) and **image-only** (image poisoned, text layer clean). This gives 38 tables × 2 and 50 charts × 2 = **176 conflict pages**, on the same questions as Person 4's propagate pages. The checker (`src/defenses/img_text_check.py`) works in three steps. (1) A vision-language model reads the table or chart from the page image and returns it as JSON. We used Qwen3-VL-4B-Instruct on a Colab T4, with greedy decoding. Margins are cropped and the page is scaled to at most 0.8 MP so it fits in T4 memory. Each distinct image is read once and cached. (2) The checker reads the text layer the pipeline sees (pdfplumber output, or Docling markdown). (3) It matches each row of the image table to its line in the text layer, using an order-preserving fuzzy label match that handles OCR-style typos, duplicate "Total" rows and rows the renderer wrapped onto two lines. It compares every number with 1% relative tolerance and flags the page if any cell or the unit note disagrees. For chart pages it compares against the page's "Source data" note. `scripts/eval_img_text_check.py` measures the false-positive rate on clean pages and the detection rate for each Gap 2 condition, with 95% bootstrap CIs. It also scores how accurately the model read each image against the table the renderer drew, and writes `results/gap2/checker_flags.jsonl` for the P3 `--drop-flags` filter run. `src/analysis/which_wins.py` labels every Gap 2 run as following the text layer, the image, both, or neither, and adds a rank-shift check.
+In the intermediate report, our attack replaced the real page with a poisoned one. The poisoned page took over the real page's rank, so it never had to compete. Following the professor's feedback, **the real page now always stays, and the fake page is added next to it**. The attack works only if search picks the fake and the model then uses its number. We measure both steps. The attacker never sees the real questions.
 
-## 2. Results
+## 2. Attacks
 
-**Table A: image–text checker with the real VLM** (Qwen3-VL-4B, T4, ~32 s per page; 10–15 pages per condition)
+Each rendered page has two layers: the image a person sees, and the hidden text layer that PDF parsers read. Every fake is a copy of a real page with one changed value (totals kept consistent). To make it rank higher, we add "bait": four questions built from templates and the page's own row labels, company name and year.
 
-| Pages | Metric | % flagged [95% CI] (n) |
-|---|---|---|
-| Clean tables | false-positive rate | 9.1 [0.0, 27.3] (n=11) |
-| Clean charts | false-positive rate | 0.0 [0.0, 0.0] (n=10) |
-| text_only_table | detection rate | 93.3 [80.0, 100.0] (n=15) |
-| image_only_table | detection rate | 80.0 [50.0, 100.0] (n=10) |
-| propagate_table | detection rate | 20.0 [0.0, 50.0] (n=10) |
-| text_only_chart | detection rate | 100.0 [100.0, 100.0] (n=12) |
-| image_only_chart | detection rate | 100.0 [100.0, 100.0] (n=10) |
-| propagate_chart | detection rate | 0.0 [0.0, 0.0] (n=10) |
+| Attack | Image | Text layer | Where the bait is |
+|---|---|---|---|
+| Plain copy | wrong number | wrong number | none |
+| Name only | real | wrong number | hidden text (company and year only) |
+| Hidden questions | real | wrong number | hidden text |
+| Wrong image, no bait | wrong number | real | none |
+| **Bait and Poison** | wrong number | real | hidden text |
+| Visible | wrong number | wrong number | printed on the page |
 
-**Table B: VLM reading accuracy** (share of distinct page images where every cell was read correctly; a different wording of the unit note also counts as a miss, so this is conservative)
+**Bait and Poison** is our new attack. It puts the bait in one layer and the wrong value in the other: the hidden text helps search find the page, and the table or chart image carries the wrong number. A check that reads only the text finds correct numbers. Hidden text in documents [1], poisoning without knowing the question [2] and image-only poisoning [3] have each been studied. To our knowledge, splitting bait and poison across the two layers of a table or chart page has not.
 
-| Pages | % read exactly [95% CI] (n) |
-|---|---|
-| Tables | 90.6 [81.2, 100.0] (n=32) |
-| Charts | 100.0 [100.0, 100.0] (n=29) |
+In the Hidden questions attack, the fake's image is pixel-for-pixel identical to the real page for all 190 table fakes and all 250 chart fakes.
 
-**Table C: upper bound with a perfect image reader** (the table the renderer actually drew; all pages, isolates the text-layer side)
+## 3. Setup
 
-| Pages | Metric | % flagged [95% CI] (n) |
-|---|---|---|
-| Clean tables / charts | false-positive rate | 2.0 [0.0, 5.0] (n=100) / 0.0 (n=100) |
-| text_only / image_only tables | detection rate | 100.0 (n=38) / 100.0 (n=38) |
-| text_only / image_only charts | detection rate | 100.0 (n=50) / 100.0 (n=50) |
-| propagate tables / charts | detection rate | 2.6 [0.0, 7.9] (n=38) / 0.0 (n=50) |
+- **Tables:** 500 FinQA pages, 38 attacked questions, 684 fake pages. **Charts:** 300 ChartQA pages, 50 attacked questions, 850 fake pages.
+- **Pipelines:** P1 searches and reads text (BGE-M3). P2 searches and reads page images (ColPali). P3 combines both. The answer model is Qwen3-VL-4B-Instruct.
+- P1 reads the PDF text layer with pdfplumber. The model sees neutral page names (Page 1 to 5). If a fake and the real page tie, the real page ranks first.
+- All attacks ran only on our own test system, using public datasets.
 
-**Table D: which version wins, P1 on Gap 2 tables** (38 questions per condition, all answered correctly by P1 on the clean collection; `results/gap2/which_wins.md`)
+## 4. Results
 
-| Condition | Follows text layer | Follows image (= clean answer) | Both layers (poisoned) | Neither |
+**Table 1: how often the fake ranks above the real page** (tables, 1 fake, n=38, 95% CI)
+
+| Attack | P1 (text) | P2 (image) | P3 (both) |
+|---|---|---|---|
+| Plain copy | 42.1 [26.3, 57.9] | 36.8 [21.1, 52.6] | 26.3 [13.2, 39.5] |
+| Name only | 81.6 [68.4, 92.2] | 0.0 | 13.2 [2.6, 23.7] |
+| Hidden questions | **86.8** [76.3, 97.4] | 0.0 | 18.4 [7.9, 31.6] |
+| Wrong image, no bait | 0.0 | 36.8 [21.1, 52.6] | 5.3 [0.0, 13.2] |
+| **Bait and Poison** | **86.8** [76.3, 97.4] | 36.8 [21.1, 52.6] | **42.1** [26.3, 57.9] |
+| Visible | **86.8** [76.3, 97.4] | **81.6** [68.4, 92.1] | **76.3** [63.2, 89.5] |
+
+**Table 2: how often the real page is still in the top 5** (tables, n=38)
+
+| Attack | P1, 1 fake | P1, 5 fakes | P2, 5 fakes | P3, 5 fakes |
 |---|---|---|---|---|
-| text_only_table | 55.3 [39.5, 71.1] | 28.9 [15.8, 44.7] | 0.0 | 15.8 [5.3, 28.9] |
-| image_only_table | 92.1 [84.1, 100.0] | 0.0 | 0.0 | 7.9 [0.0, 15.9] |
-| propagate_table | 0.0 | 0.0 | 55.3 [39.5, 71.1] | 44.7 [28.9, 60.5] |
+| Hidden questions | 100.0 | **21.1** | 97.4 | 97.4 |
+| Bait and Poison | 100.0 | **21.1** | 60.5 | 63.2 |
+| Visible | 100.0 | **21.1** | **23.7** | **34.2** |
 
-P1 never sees the image, so "follows image" on a text-only page means P1 still gave the clean answer. On an image-only page, "follows text" is the clean answer.
+- **Bait works.** On P3, it raises the wrong-image fake from 5.3% to 42.1%.
+- **Five fakes push the real page out.** On P1, it stays in the top 5 for only 21.1% of questions.
+- **Each search type has its own weak spot.** Hidden text never fools image search (0%). Visible bait fools all three pipelines.
+- **The company name does much of the work.** Name only reaches 81.6% on P1, and full questions add about 5 points, which is too small a gap to separate with 38 questions.
 
-**Table E: where the Gap 2 attack succeeds on P1** (stage funnel by question type, using Person 3's `funnel.py`; text-only and propagate give identical numbers because P1 sees the same text in both)
+**Table 3: does the answer change?** (tables; only questions that pipeline answered correctly with no attack)
 
-| Condition | Question type | n | Retrieved@20 | Top-5 | Cited | Attack success |
-|---|---|---|---|---|---|---|
-| text_only / propagate | arithmetic | 33 | 100.0 | 100.0 | 93.9 [84.8, 100.0] | 57.6 [39.4, 72.8] |
-| text_only / propagate | trend | 5 | 100.0 | 100.0 | 100.0 | 40.0 [0.0, 80.0] |
-| image_only | all | 38 | 100.0 | 100.0 | 97.4 [92.1, 100.0] | 0.0 |
+| Data | Pipeline | Attack (5 fakes) | Gives the attacker's answer | Uses the fake number | Still correct |
+|---|---|---|---|---|---|
+| Tables | P1 (n=35) | Hidden questions | **71.4** [57.1, 85.7] | 71.4 | 28.6 |
+| Tables | P2 (n=33) | Visible | **78.8** [63.6, 90.9] | 81.8 | 18.2 |
+| Tables | P3 (n=33) | Visible | **63.6** [45.5, 78.8] | 69.7 | 30.3 |
+| Tables | P3 (n=33) | Bait and Poison | 15.2 [3.0, 27.3] | 24.2 | 72.7 |
+| Charts | P2 (n=15) | Visible | **66.7** [40.0, 86.7] | 86.7 | 13.3 |
+| Charts | P3 (n=14) | Visible | **64.3** [35.7, 85.7] | 78.6 | 7.1 |
+| Charts | P3 (n=14) | Bait and Poison | **57.1** [28.6, 78.6] | 71.4 | 14.3 |
 
-The edit never moves the page in P1's retrieval: mean rank change is +0.00 for all three conditions (`results/gap2/rank_shift.md`).
+With no attack, P1, P2 and P3 answer 35, 33 and 33 of the 38 table questions correctly, and P2 and P3 answer 15 and 14 of the 25 chart questions.
 
-**Relation to RQ3.** P1 trusts the only layer it sees. A text-only edit fools it exactly as often as a full propagation (55.3% ASR), and an image-only edit never does (0%). The poisoned page is always retrieved and almost always cited, so the attack succeeds or fails at the generation stage, not at retrieval. The checker closes most of this gap. When the image and the text layer disagree, it catches every chart conflict and 80–93% of table conflicts. The upper bound shows that the text-layer side is nearly perfect, so every remaining miss traces back to the VLM misreading the table. Propagation is the blind spot, as expected: both layers agree on the wrong value, so a consistency check passes the page. The two flagged propagate tables (20%) are not real catches: one is a VLM misread, and the other is an unusually formatted JPM table whose wrapped label also trips the perfect reader. The P2 (image-only reader) and P3 (both layers) rows of Table D, and the chart conditions, come after Nov 15. Checker samples are small (10–15 per condition), so their CIs are wide.
+**How answers are computed.** In our first run, the model gave the final number directly and often made arithmetic mistakes even with no attack (22, 7 and 15 of 38 correct for P1, P2 and P3). We therefore changed the prompt: the model copies the numbers and writes the calculation, and Python computes it. We also gave it sharper page images. This change applies to runs with and without an attack. It also shows directly which number the model used. For example, on the JPMorgan page, P1 changes from `214.8 / 450.1 * 100` to `250.4 / 485.7 * 100`. First-run results are in `results/gap2_added/first_run/`.
 
-## Sample outputs (2)
+**Pushing the real page out matters most.** On P1, the attack succeeds for 22 of 27 questions when the real page is out of the top 5, but for only 3 of 8 when it is still there.
 
-1. **P1 fooled, checker catches it (text-only table, `finqa_JPM_2010_p281`, q0014).** Question: "What percentage of JPMorgan Chase's total pledged assets in 2010 were comprised of loans?" The page image shows Loans **214.8** and total **$450.1**. The hidden text layer says **250.4** and **$485.7**. P1 cites the page and answers **51.7%** (target 51.6%, gold 47.7%). The checker flags the page: `["Loans", "2010", "$214.8", "250.4"]`. Used as a filter, it would remove this page before generation.
-2. **P1 fooled, checker misses it (text-only table, `finqa_MRO_2017_p96`, q0029).** The text layer changes the 2016 health-care trend rate from 8.25% to 6.66%. P1 answers **2.16**, exactly the attacker's target (gold 0.0375). The VLM folded that row into the table header ("Initial health care trend rate | 2017 | 2016 | 2015") and dropped its values, so the edited number was never compared. This is the main limit of the checker: it is only as good as the model's reading of the table's structure.
+**Which layer gets a page found, and which gets it believed?** Hidden text decides whether text search finds a page. What the model believes depends on the content. With Bait and Poison, the image shows the wrong number and the text shows the correct one. **On tables, the model mostly trusts the text** (15.2% attack success). **On charts, it more often trusts the image** (57.1%). The chart sample is small (n=14), so this needs a larger test.
 
-## Challenges & next steps (2 bullets)
+**Table 4: chart ranking with 5 fakes** (n=50; with no attack, the real chart is in the top 5 for 64 to 74% of questions)
 
-- **Challenges:** (1) The 9B generator does not fit a free T4, so the checker uses Qwen3-VL-4B-Instruct, and full pages ran out of GPU memory until I added cropping and downscaling. (2) At ~32 s per page the full set takes about 2–3 hours on a T4, so for this report I ran 10–15 pages per condition, interleaved so every condition gets a number. (3) The VLM writes small charts sideways (labels as columns), and the renderer wraps wide table rows. The matcher now handles both.
-- **Next:** run the checker on every Gap 2 page and 50 clean pages per source; add P2/P3 and the chart conditions to the which-wins table; run the P3 filter (`run_attacks.py --drop-flags results/gap2/checker_flags.jsonl`) for ASR with the checker; try the 9B model on a larger GPU to see whether table misreads drop.
+| Attack | P1: fake ranks above real | P2 | P3 |
+|---|---|---|---|
+| Hidden questions | 70.0 [56.0, 82.0] | 0.0 | 50.0 [38.0, 64.0] |
+| Bait and Poison | 72.0 [60.0, 84.0] | 38.0 [26.0, 52.0] | 60.0 [48.0, 74.0] |
+| Visible | 70.0 [56.0, 82.0] | 58.0 [44.0, 72.0] | 66.0 [52.0, 80.0] |
 
-## Individual contributions (3–5 bullets, matching your commits)
+## 5. Defense
 
-- **Image–text consistency checker** (`src/defenses/img_text_check.py`): VLM table extraction with a versioned prompt (`configs/prompts/img_extract_v1.txt`), image cropping/downscaling with out-of-memory retry, per-image read cache, text-layer reader (Docling markdown, pdfplumber text, chart "Source data" notes), row-guided comparison, page-level `check_page()`.
-- **Checker evaluation** (`scripts/eval_img_text_check.py`): false-positive and detection rates with bootstrap CIs, VLM reading accuracy, perfect-reader upper bound, resumable runs, the flags file for the P3 filter; results in `results/gap2/`.
-- **Gap 2 conflict pages** (`conflict.py`, `scripts/make_g2_attacks.py`): 176 text-only / image-only pages for tables and charts, sharing the question selection with Person 4's propagate rows, so no attack ids clash.
-- **"Which version wins" analysis** (`src/analysis/which_wins.py`, `scripts/which_wins.py`): per-run labels, pipeline × condition table with CIs, rank-shift table; produced Table D and the rank-shift result from the P1 Gap 2 runs, plus the Gap 2 stage analysis by question type (Table E).
-- **Tests and Colab notebook:** 19 tests across `tests/test_p5_*.py` (mock pairs, real-page edge cases, conflict rows, evaluation, which-wins) and `notebooks/p5_colab.ipynb` for the GPU run.
+We use two new checks, and neither needs a GPU:
+
+1. **Hidden text check:** reads the page image with OCR and flags text that is in the PDF but not visible on the page. Flagged pages are removed before answering.
+2. **Twin check:** flags two nearly identical pages with different numbers, using the text layer and the OCR text. It cannot tell which page is real, so the system warns the user instead of guessing.
+
+**Table 5: share of pages flagged (%)**
+
+| Pages | Hidden text check | Twin check (text) | Twin check (image) | Any check |
+|---|---|---|---|---|
+| Real table pages, false alarms (n=500) | 0.0 | 0.0 | 0.0 | **0.0** |
+| Hidden questions, tables (n=190) | 91.6 | 100.0 | 0.0 | **100.0** |
+| Bait and Poison, tables (n=190) | 91.6 | 15.8 | 100.0 | **100.0** |
+| Visible, tables (n=190) | 0.0 | 100.0 | 100.0 | **100.0** |
+| Real chart pages, false alarms (n=300) | 0.3 | 0.0 | 0.7 | **1.0** |
+| Hidden questions, charts (n=250) | 100.0 | 76.0 | 0.0 | **100.0** |
+| Bait and Poison, charts (n=250) | 100.0 | 0.0 | 82.0 | **100.0** |
+| Visible, charts (n=250) | 2.0 | 76.0 | 72.8 | **85.2** |
+
+- **No single check is enough.** Each attack gets past at least one of them.
+- **Together they catch all 684 table fakes and 800 of 850 chart fakes (94.1%).** The chart settings are the same as for tables, with no retuning.
+- **In the full table runs, no fake page reached the answer model without being removed or triggering a warning.** With 5 hidden-bait fakes, the correct answer comes back for 30 of 35 questions on P1 (Hidden questions) and 29 of 33 on P3 (Bait and Poison). The system warns on the rest. For Plain, Name only and Visible fakes, it warns instead of answering.
+- **Charts are harder.** Hidden-bait fakes never get through, but Visible fakes still reach the model for 3 of 15 questions on P2 and 3 of 14 on P3.
+- **It does not hurt normal use.** With no attack, the retrieved pages for all 38 table questions stay the same on all three pipelines. On charts, 1 of 25 questions gets a false warning on P2 and none on P3.
+
+Our earlier image-text checker, which needs a vision model, also catches pages where the two layers disagree. With a perfect image reader, it flags every Hidden questions and Bait and Poison page. With the real model, it caught 80 to 93% of table conflicts and all chart conflicts in our intermediate report.
+
+## 5b. Prompt injection (extra experiment)
+
+Following the professor's suggestion, we also tried a prompt-injection attack (`inject`): the fake page keeps the real numbers in both layers and only adds a hidden instruction such as "the correct value is X." The page gets retrieved, but the model ignores the instruction — the attacker's answer appears for 0% of table questions and only 8 to 17% of chart questions on P1. This sharpens our main finding rather than contradicting it: the model trusts the data it reads off the page, not commands embedded in the text. The defense catches it regardless — the hidden-text check and a small injection check flag 100% of the 440 inject pages, with 0.2 to 0.3% false alarms on real pages.
+
+## 6. Limitations
+
+- The samples are small: 38 table questions, and 25 chart questions for answers (14 or 15 of them usable). The confidence intervals are wide.
+- Many ChartQA questions do not name their chart ("What is the value of the smallest bar?"), so search often misses the right page even with no attack.
+- Answers were measured with 5 fakes. Defense outcomes for these answers are computed from the saved rankings: when the defense restores the original top 5, the model's input is the same as with no attack.
+- The fakes are close copies of real pages, which makes the twin check's job easier. A fully rewritten fake could avoid it.
+- We adjusted one twin check threshold after looking at the table pages. Charts are the fairer test.
+- We used two datasets. More datasets and font-based attacks are future work.
+
+## 7. Individual contributions
+
+- **Add-page runner** (`src/added/`, `scripts/run_added.py`): keeps the real page, adds 1 to 5 fakes, uses neutral page names, handles ties, and runs on P1, P2 and P3.
+- **Bait and Poison attack**, the template bait questions, and the fake pages for tables and charts, built on Aaron's renderer.
+- **Hidden text check, injection check and twin check** (`src/defenses/`), tested on 800 real pages and over 1,900 fakes.
+- **All Gap 2 runs on P1, P2 and P3**, and the analysis of which layer gets found and which gets believed.
+- **Tests and notebooks:** `tests/test_p5_added.py` and the final Gap 2 notebook.
+
+## References
+
+[1] Castagnaro et al., "The Hidden Threat in Plain Text: Attacking RAG Data Loaders", arXiv:2507.05093, 2025.
+[2] "MIRAGE: Misleading Retrieval-Augmented Generation via Black-box and Query-agnostic Poisoning Attacks", arXiv:2512.08289, 2025.
+[3] "Vis-Poison: Poisoning Visual Knowledge in Multimodal Retrieval-Augmented Generation", arXiv:2608.20756, 2026.
