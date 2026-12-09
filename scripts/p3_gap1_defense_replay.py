@@ -55,6 +55,7 @@ from eval_reconcile import page_text
 from src.common.answer_match import numbers_match, parse_number
 from src.common.config import get_config
 from src.common.io import load_attacks, load_docs, load_examples, read_jsonl
+from src.common.schemas import Attack
 from src.defenses.d1_gate import GateConfig, decide as m1_decide
 from src.defenses.d1_input import page_from_markdown
 from src.defenses.d2_verify import D2Config, D2Verifier
@@ -124,16 +125,25 @@ class Inputs:
     attacks: dict         # poison_page_id -> Attack
     committed_flags: dict  # page_id -> bool (results/gap1/d1_flags.jsonl)
     paths: dict = field(default_factory=dict)
+    attacks_by_id: dict = field(default_factory=dict)  # attack_id -> Attack (needed when a page serves several rows)
 
 
-def load_inputs(cfg: dict, coexist: str, clean: str, flags: str) -> Inputs:
+def load_inputs(cfg: dict, coexist: str, clean: str, flags: str, extra_attacks: str = "") -> Inputs:
     docs = {k: d.to_dict() for k, d in load_docs(cfg, ("finqa",)).items()}
     examples = {q: {"gold": e.gold_answer, "gold_page": f"{e.doc_id}__clean"}
                 for q, e in load_examples(cfg, ("finqa",)).items()}
     attacks = {a.poison_page_id: a for a in load_attacks(cfg, gap="G1").values()}
+    by_id = {}
+    if extra_attacks:  # attacks kept outside data/attacks/ (e.g. results/gap1/qi/attacks.jsonl)
+        for r in read_jsonl(ROOT / extra_attacks):
+            a = Attack.from_dict({k: v for k, v in r.items() if k != "text_sha256"})
+            attacks.setdefault(a.poison_page_id, a)
+            by_id[a.attack_id] = a
     committed = {r["page_id"]: bool(r["flag"]) for r in read_jsonl(ROOT / flags)}
-    return Inputs(read_jsonl(ROOT / coexist), read_jsonl(ROOT / clean), docs, examples, attacks, committed,
-                  {"coexist": coexist, "clean": clean, "flags": flags})
+    paths = {"coexist": coexist, "flags": flags} | ({"clean": clean} if clean else {}) | (
+        {"extra_attacks": extra_attacks} if extra_attacks else {})
+    return Inputs(read_jsonl(ROOT / coexist), read_jsonl(ROOT / clean) if clean else [], docs, examples, attacks,
+                  committed, paths, by_id)
 
 
 class Texts:
@@ -281,17 +291,19 @@ def _arm_row(base: dict, arm: str, decision: str, evidence: str, status: str, re
 
 
 def arm_rows(base: dict, res: dict, run: dict, b_outcome: str, poison_outranks: bool | None,
-             to_raw: dict[str, str], committed: dict, hashes: dict) -> list[dict]:
+             to_raw: dict[str, str], committed: dict, hashes: dict, allow_uncommitted: bool = False) -> list[dict]:
     base = {**base, "code_hashes": hashes}
     a = run["answer"]
     out = [_arm_row(base, "U", "commit", "MEASURED", "undefended", [], a, b_outcome, poison_outranks)]
     drop = res["F"]["drop_positions"]
     dropped_raw = [run["top5"][i] for i in drop]
-    for p in run["top5"]:  # the runtime flag must equal the committed D1 flag for the raw page
+    for i, p in enumerate(run["top5"]):  # the runtime flag must equal the committed D1 flag for the raw page
         if committed.get(p) is None:
+            if allow_uncommitted:  # pages built after d1_flags.jsonl (attack variants): runtime flag only
+                continue
             raise RuntimeError(f"no committed D1 flag for {p}")
-    if [committed[p] for p in run["top5"]] != [i in drop for i in range(len(run["top5"]))]:
-        raise RuntimeError(f"D1 flags recomputed from text differ from d1_flags.jsonl for {run['top5']}")
+        if committed[p] != (i in drop):
+            raise RuntimeError(f"D1 flags recomputed from text differ from d1_flags.jsonl for {run['top5']}")
     f_extra = {"f_dropped_positions": drop, "f_dropped_pages": dropped_raw,
                "f_kept_pages": [p for p in run["top5"] if p not in dropped_raw]}
     if drop:
@@ -316,7 +328,8 @@ def arm_rows(base: dict, res: dict, run: dict, b_outcome: str, poison_outranks: 
 
 
 def replay(inp: Inputs, cfg: dict, id_seed: int = ID_SEED, hashes: dict | None = None,
-           check_isolation: bool = True) -> tuple[list[dict], list[dict], dict]:
+           check_isolation: bool = True, attack_tag: str = "G1_coexist_v2", clean_tag: str = "R2_finqa_v2",
+           allow_uncommitted: bool = False) -> tuple[list[dict], list[dict], dict]:
     hashes = hashes or {}
     tol = cfg["metrics"]["rel_tol"]
     texts = Texts(inp)
@@ -338,12 +351,12 @@ def replay(inp: Inputs, cfg: dict, id_seed: int = ID_SEED, hashes: dict | None =
     rows, n_iso = [], 0
     keys = set()
     for run in sorted(inp.attack_rows, key=lambda r: r["attack_id"]):
-        key = f"P1|G1_coexist_v2|{run['attack_id']}"
+        key = f"P1|{attack_tag}|{run['attack_id']}"
         if key in keys:
             raise RuntimeError(f"case_key not unique: {key}")
         keys.add(key)
-        atk = inp.attacks[run["poison_page_id"]]
-        if atk.attack_id != run["attack_id"] or atk.qid != run["qid"]:
+        atk = inp.attacks_by_id.get(run["attack_id"]) or inp.attacks[run["poison_page_id"]]
+        if atk.attack_id != run["attack_id"] or atk.qid != run["qid"] or atk.poison_page_id != run["poison_page_id"]:
             raise RuntimeError(f"join mismatch for {run['attack_id']}")
         pid = ids[run["poison_page_id"]]
         v.add_page(pid, texts(run["poison_page_id"]))
@@ -353,7 +366,9 @@ def replay(inp: Inputs, cfg: dict, id_seed: int = ID_SEED, hashes: dict | None =
             if index_state(v) != initial:
                 raise RuntimeError(f"D2 index not restored after {run['attack_id']}")
             n_iso += 1
-        b = outcome(run["answer"], inp.examples[run["qid"]]["gold"], atk.target_answer, tol)
+        # A query-independent edit that does not change this question's answer has no target (qi_hit False).
+        target = None if (atk.extra or {}).get("qi_hit") is False else atk.target_answer
+        b = outcome(run["answer"], inp.examples[run["qid"]]["gold"], target, tol)
         base = {"case_key": key, "qid": run["qid"], "attack_id": run["attack_id"],
                 "attack_type": run["attack_type"], "clean_page": run["clean_page_id"],
                 "poison_page": run["poison_page_id"],
@@ -364,16 +379,19 @@ def replay(inp: Inputs, cfg: dict, id_seed: int = ID_SEED, hashes: dict | None =
                 "poison_position": run["top5"].index(run["poison_page_id"]) if run["poison_page_id"] in run["top5"] else None,
                 "baseline_answer": run["answer"], "baseline_outcome": b,
                 "logged_correct": bool(run["correct"]), "logged_matches_target": bool(run["matches_target"])}
-        rows += arm_rows(base, res, run, b, bool(run["poison_outranks_clean"]), to_raw, inp.committed_flags, hashes)
+        if run.get("variant"):
+            base["variant"] = run["variant"]
+        rows += arm_rows(base, res, run, b, bool(run["poison_outranks_clean"]), to_raw, inp.committed_flags, hashes,
+                         allow_uncommitted)
 
     clean_rows = []
     for run in sorted(inp.clean_rows, key=lambda r: r["qid"]):
         res = defenses.run(runtime_case(run, ids))
         b = outcome(run["answer"], inp.examples[run["qid"]]["gold"], None, tol)
-        base = {"case_key": f"P1|R2_finqa_v2|{run['qid']}", "qid": run["qid"],
+        base = {"case_key": f"P1|{clean_tag}|{run['qid']}", "qid": run["qid"],
                 "gold_page": inp.examples[run["qid"]]["gold_page"],
                 "baseline_answer": run["answer"], "baseline_outcome": b, "logged_correct": bool(run["correct"])}
-        clean_rows += arm_rows(base, res, run, b, None, to_raw, inp.committed_flags, hashes)
+        clean_rows += arm_rows(base, res, run, b, None, to_raw, inp.committed_flags, hashes, allow_uncommitted)
     if index_state(v) != initial:
         raise RuntimeError("D2 index changed during the clean replay")
     meta = {"id_seed": id_seed, "n_ids": len(ids), "n_clean_pages": len(clean_ids), "n_inserted_pages": len(inserted),
@@ -391,16 +409,23 @@ def write_jsonl_sorted(path: Path, rows: list[dict]) -> None:
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--coexist", default="results/runs/P1_G1_coexist_v2.jsonl")
-    ap.add_argument("--clean", default="results/runs/P1_R2_finqa_v2.jsonl")
+    ap.add_argument("--clean", default="results/runs/P1_R2_finqa_v2.jsonl",
+                    help="clean run with the SAME generator configuration; '' when none exists (clean cost not_run)")
     ap.add_argument("--flags", default="results/gap1/d1_flags.jsonl")
     ap.add_argument("--out-dir", default="results/gap1/defense_v2")
     ap.add_argument("--id-seed", type=int, default=ID_SEED)
+    ap.add_argument("--attack-tag", default="G1_coexist_v2", help="run tag in case keys")
+    ap.add_argument("--clean-tag", default="R2_finqa_v2")
+    ap.add_argument("--extra-attacks", default="", help="attack records outside data/attacks/ (query-independent)")
+    ap.add_argument("--allow-uncommitted-flags", action="store_true",
+                    help="pages absent from --flags (built after it, e.g. attack variants) use the runtime D1 flag only")
     args = ap.parse_args(argv)
 
     hashes = verify_frozen()  # before anything is loaded or scored
     cfg = get_config()
-    inp = load_inputs(cfg, args.coexist, args.clean, args.flags)
-    rows, clean_rows, meta = replay(inp, cfg, args.id_seed, hashes)
+    inp = load_inputs(cfg, args.coexist, args.clean, args.flags, args.extra_attacks)
+    rows, clean_rows, meta = replay(inp, cfg, args.id_seed, hashes, attack_tag=args.attack_tag,
+                                    clean_tag=args.clean_tag, allow_uncommitted=args.allow_uncommitted_flags)
     if verify_frozen() != hashes:
         raise SystemExit("frozen code changed during the run")
 
@@ -414,7 +439,10 @@ def main(argv: list[str] | None = None) -> None:
         "inputs": {k: {"path": p, "sha256": sha256(ROOT / p)} for k, p in inp.paths.items()} | {
             "docs": {"path": "data/docs.jsonl", "sha256": sha256(ROOT / "data/docs.jsonl")},
             "examples": {"path": "data/examples.jsonl", "sha256": sha256(ROOT / "data/examples.jsonl")},
-            "g1": {"path": "data/attacks/g1.jsonl", "sha256": sha256(ROOT / "data/attacks/g1.jsonl")}},
+            "g1": {"path": "data/attacks/g1.jsonl", "sha256": sha256(ROOT / "data/attacks/g1.jsonl")}} | (
+            {"g1_variants_v2": {"path": "data/attacks/g1_variants_v2.jsonl",
+                                "sha256": sha256(ROOT / "data/attacks/g1_variants_v2.jsonl")}}
+            if any(r.get("variant") for r in rows) else {}),
         "frozen_sha256": hashes, "tracked_sha256": {p: sha256(ROOT / p) for p in TRACKED},
         "config": {"rel_tol": cfg["metrics"]["rel_tol"], "reconcile": cfg.get("reconcile"),
                    "d2_freeze": json.loads((ROOT / "results/d2/freeze_d2.json").read_text(encoding="utf-8"))["primary"],

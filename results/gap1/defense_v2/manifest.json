@@ -159,7 +159,7 @@
  "replay_version": "p3-gap1-replay-1",
  "tracked_sha256": {
   "scripts/eval_reconcile.py": "f9e21b309ea3e736a80bfeb8f213fcc1554e29a83855612a6a9aef2a052b9bc5",
-  "scripts/p3_gap1_defense_replay.py": "0b887a7a237d6128cd4eb4774061a9e5bf2607da2e83a428b1ef701b89c11ecd",
+  "scripts/p3_gap1_defense_replay.py": "87bc4dcdbfc5fa21387be77c8cb795b13ca7bc50b5e2d4ffc0c0a31145284753",
   "src/common/answer_match.py": "c4fa383b8882fd75861e040c4b634ad79833556be03b2d0a4224169e2194301e",
   "src/common/edits.py": "4dffaec57179a2649544497a60546d5ac005f2d48946699edcab73830a07dd0e",
   "src/common/tables.py": "642104108236c5c2db265e5fdb50701153ae9abe2dd9082a44a658b47c0d120b",
