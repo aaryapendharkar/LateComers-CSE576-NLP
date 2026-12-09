@@ -68,7 +68,7 @@ def _matches(expected: dict, rec: dict) -> list[str]:
 
 
 def run_fixtures(path: Path, out_dir: Path, cfg: D1Config, argv: list[str]) -> dict:
-    data = json.loads(path.read_text())
+    data = json.loads(path.read_text(encoding="utf-8"))
     out_dir.mkdir(parents=True, exist_ok=True)
     rows, mismatches = [], []
     for case in data["cases"]:

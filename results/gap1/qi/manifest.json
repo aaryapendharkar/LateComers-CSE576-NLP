@@ -1,0 +1,13 @@
+{
+ "documents": 35,
+ "documents_without_edit": [],
+ "hits": {
+  "qi_cell": 5,
+  "qi_cell_bait": 5
+ },
+ "pages": 70,
+ "questions": 38,
+ "rows": 76,
+ "rule": "seeded data-cell draw (crc32(doc_id)), +-5-25%, totals propagated; bait = question_sets(doc)[0]",
+ "uses_question_or_program_or_gold": false
+}

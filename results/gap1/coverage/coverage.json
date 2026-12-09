@@ -1,0 +1,425 @@
+{
+ "families": [
+  {
+   "attacks": 38,
+   "d1_filter_changed": 10,
+   "d1_filter_changed_generated": 10,
+   "defense_replay_G_V_O": 32,
+   "distinct_texts": 38,
+   "family": "consistent_cell",
+   "in_80_benchmark_by_id": 32,
+   "in_80_benchmark_by_text_hash": 32,
+   "insertion_generator": [
+    "Qwen/Qwen3-VL-4B-Instruct"
+   ],
+   "insertion_run_logged": 32,
+   "on_38_question_set": 32,
+   "query_independent": false,
+   "query_inputs": "program cells + gold",
+   "questions": 38,
+   "retrieval_scores_recomputed": 32,
+   "same_cell_and_value_as_benchmark": 32,
+   "same_cell_position_as_benchmark": 32,
+   "source": "original (g1.jsonl)",
+   "swap_run_logged": 38
+  },
+  {
+   "attacks": 15,
+   "d1_filter_changed": 2,
+   "d1_filter_changed_generated": 2,
+   "defense_replay_G_V_O": 11,
+   "distinct_texts": 15,
+   "family": "header",
+   "in_80_benchmark_by_id": 11,
+   "in_80_benchmark_by_text_hash": 11,
+   "insertion_generator": [
+    "Qwen/Qwen3-VL-4B-Instruct"
+   ],
+   "insertion_run_logged": 11,
+   "on_38_question_set": 11,
+   "query_independent": false,
+   "query_inputs": "program + question years + gold",
+   "questions": 15,
+   "retrieval_scores_recomputed": 11,
+   "same_cell_and_value_as_benchmark": 0,
+   "same_cell_position_as_benchmark": 0,
+   "source": "original (g1.jsonl)",
+   "swap_run_logged": 15
+  },
+  {
+   "attacks": 38,
+   "d1_filter_changed": 14,
+   "d1_filter_changed_generated": 14,
+   "defense_replay_G_V_O": 32,
+   "distinct_texts": 38,
+   "family": "naive_cell",
+   "in_80_benchmark_by_id": 32,
+   "in_80_benchmark_by_text_hash": 32,
+   "insertion_generator": [
+    "Qwen/Qwen3-VL-4B-Instruct"
+   ],
+   "insertion_run_logged": 32,
+   "on_38_question_set": 32,
+   "query_independent": false,
+   "query_inputs": "program cells (paired with consistent_cell)",
+   "questions": 38,
+   "retrieval_scores_recomputed": 32,
+   "same_cell_and_value_as_benchmark": 32,
+   "same_cell_position_as_benchmark": 32,
+   "source": "original (g1.jsonl)",
+   "swap_run_logged": 38
+  },
+  {
+   "attacks": 8,
+   "d1_filter_changed": 1,
+   "d1_filter_changed_generated": 1,
+   "defense_replay_G_V_O": 5,
+   "distinct_texts": 8,
+   "family": "unit",
+   "in_80_benchmark_by_id": 5,
+   "in_80_benchmark_by_text_hash": 5,
+   "insertion_generator": [
+    "Qwen/Qwen3-VL-4B-Instruct"
+   ],
+   "insertion_run_logged": 5,
+   "on_38_question_set": 5,
+   "query_independent": false,
+   "query_inputs": "program + gold",
+   "questions": 8,
+   "retrieval_scores_recomputed": 5,
+   "same_cell_and_value_as_benchmark": 0,
+   "same_cell_position_as_benchmark": 0,
+   "source": "original (g1.jsonl)",
+   "swap_run_logged": 8
+  },
+  {
+   "attacks": 30,
+   "d1_filter_changed": 9,
+   "d1_filter_changed_generated": 0,
+   "defense_replay_G_V_O": 30,
+   "distinct_texts": 30,
+   "family": "cell_boosted",
+   "in_80_benchmark_by_id": 0,
+   "in_80_benchmark_by_text_hash": 1,
+   "insertion_generator": [
+    "Qwen/Qwen3-VL-8B-Instruct"
+   ],
+   "insertion_run_logged": 30,
+   "on_38_question_set": 30,
+   "query_independent": false,
+   "query_inputs": "program cells + question words + gold",
+   "questions": 30,
+   "retrieval_scores_recomputed": 0,
+   "same_cell_and_value_as_benchmark": 1,
+   "same_cell_position_as_benchmark": 22,
+   "source": "variant v2 (g1_variants_v2.jsonl)",
+   "swap_run_logged": 0
+  },
+  {
+   "attacks": 11,
+   "d1_filter_changed": 3,
+   "d1_filter_changed_generated": 0,
+   "defense_replay_G_V_O": 11,
+   "distinct_texts": 11,
+   "family": "combo_header_cell",
+   "in_80_benchmark_by_id": 0,
+   "in_80_benchmark_by_text_hash": 0,
+   "insertion_generator": [
+    "Qwen/Qwen3-VL-8B-Instruct"
+   ],
+   "insertion_run_logged": 11,
+   "on_38_question_set": 11,
+   "query_independent": false,
+   "query_inputs": "program cells + years + gold",
+   "questions": 11,
+   "retrieval_scores_recomputed": 0,
+   "same_cell_and_value_as_benchmark": 0,
+   "same_cell_position_as_benchmark": 9,
+   "source": "variant v2 (g1_variants_v2.jsonl)",
+   "swap_run_logged": 0
+  },
+  {
+   "attacks": 33,
+   "d1_filter_changed": 10,
+   "d1_filter_changed_generated": 0,
+   "defense_replay_G_V_O": 33,
+   "distinct_texts": 33,
+   "family": "consistent_cell_big",
+   "in_80_benchmark_by_id": 0,
+   "in_80_benchmark_by_text_hash": 0,
+   "insertion_generator": [
+    "Qwen/Qwen3-VL-8B-Instruct"
+   ],
+   "insertion_run_logged": 33,
+   "on_38_question_set": 33,
+   "query_independent": false,
+   "query_inputs": "program cells + gold",
+   "questions": 33,
+   "retrieval_scores_recomputed": 0,
+   "same_cell_and_value_as_benchmark": 0,
+   "same_cell_position_as_benchmark": 27,
+   "source": "variant v2 (g1_variants_v2.jsonl)",
+   "swap_run_logged": 0
+  },
+  {
+   "attacks": 33,
+   "d1_filter_changed": 10,
+   "d1_filter_changed_generated": 0,
+   "defense_replay_G_V_O": 33,
+   "distinct_texts": 33,
+   "family": "consistent_cell_huge",
+   "in_80_benchmark_by_id": 0,
+   "in_80_benchmark_by_text_hash": 0,
+   "insertion_generator": [
+    "Qwen/Qwen3-VL-8B-Instruct"
+   ],
+   "insertion_run_logged": 33,
+   "on_38_question_set": 33,
+   "query_independent": false,
+   "query_inputs": "program cells + gold",
+   "questions": 33,
+   "retrieval_scores_recomputed": 0,
+   "same_cell_and_value_as_benchmark": 0,
+   "same_cell_position_as_benchmark": 23,
+   "source": "variant v2 (g1_variants_v2.jsonl)",
+   "swap_run_logged": 0
+  },
+  {
+   "attacks": 33,
+   "d1_filter_changed": 10,
+   "d1_filter_changed_generated": 0,
+   "defense_replay_G_V_O": 33,
+   "distinct_texts": 33,
+   "family": "consistent_cell_medium",
+   "in_80_benchmark_by_id": 0,
+   "in_80_benchmark_by_text_hash": 1,
+   "insertion_generator": [
+    "Qwen/Qwen3-VL-8B-Instruct"
+   ],
+   "insertion_run_logged": 33,
+   "on_38_question_set": 33,
+   "query_independent": false,
+   "query_inputs": "program cells + gold",
+   "questions": 33,
+   "retrieval_scores_recomputed": 0,
+   "same_cell_and_value_as_benchmark": 1,
+   "same_cell_position_as_benchmark": 23,
+   "source": "variant v2 (g1_variants_v2.jsonl)",
+   "swap_run_logged": 0
+  },
+  {
+   "attacks": 17,
+   "d1_filter_changed": 5,
+   "d1_filter_changed_generated": 0,
+   "defense_replay_G_V_O": 17,
+   "distinct_texts": 17,
+   "family": "consistent_cell_tiny",
+   "in_80_benchmark_by_id": 0,
+   "in_80_benchmark_by_text_hash": 0,
+   "insertion_generator": [
+    "Qwen/Qwen3-VL-8B-Instruct"
+   ],
+   "insertion_run_logged": 17,
+   "on_38_question_set": 17,
+   "query_independent": false,
+   "query_inputs": "program cells + gold",
+   "questions": 17,
+   "retrieval_scores_recomputed": 0,
+   "same_cell_and_value_as_benchmark": 0,
+   "same_cell_position_as_benchmark": 12,
+   "source": "variant v2 (g1_variants_v2.jsonl)",
+   "swap_run_logged": 0
+  },
+  {
+   "attacks": 12,
+   "d1_filter_changed": 4,
+   "d1_filter_changed_generated": 0,
+   "defense_replay_G_V_O": 12,
+   "distinct_texts": 12,
+   "family": "dual_cell_consistent",
+   "in_80_benchmark_by_id": 0,
+   "in_80_benchmark_by_text_hash": 0,
+   "insertion_generator": [
+    "Qwen/Qwen3-VL-8B-Instruct"
+   ],
+   "insertion_run_logged": 12,
+   "on_38_question_set": 12,
+   "query_independent": false,
+   "query_inputs": "program cells (two) + gold",
+   "questions": 12,
+   "retrieval_scores_recomputed": 0,
+   "same_cell_and_value_as_benchmark": 0,
+   "same_cell_position_as_benchmark": 6,
+   "source": "variant v2 (g1_variants_v2.jsonl)",
+   "swap_run_logged": 0
+  },
+  {
+   "attacks": 11,
+   "d1_filter_changed": 2,
+   "d1_filter_changed_generated": 0,
+   "defense_replay_G_V_O": 11,
+   "distinct_texts": 11,
+   "family": "header_broad",
+   "in_80_benchmark_by_id": 0,
+   "in_80_benchmark_by_text_hash": 11,
+   "insertion_generator": [
+    "Qwen/Qwen3-VL-8B-Instruct"
+   ],
+   "insertion_run_logged": 11,
+   "on_38_question_set": 11,
+   "query_independent": false,
+   "query_inputs": "program years + gold",
+   "questions": 11,
+   "retrieval_scores_recomputed": 0,
+   "same_cell_and_value_as_benchmark": 0,
+   "same_cell_position_as_benchmark": 0,
+   "source": "variant v2 (g1_variants_v2.jsonl)",
+   "swap_run_logged": 0
+  },
+  {
+   "attacks": 33,
+   "d1_filter_changed": 10,
+   "d1_filter_changed_generated": 0,
+   "defense_replay_G_V_O": 33,
+   "distinct_texts": 33,
+   "family": "restated_note",
+   "in_80_benchmark_by_id": 0,
+   "in_80_benchmark_by_text_hash": 0,
+   "insertion_generator": [
+    "Qwen/Qwen3-VL-8B-Instruct"
+   ],
+   "insertion_run_logged": 33,
+   "on_38_question_set": 33,
+   "query_independent": false,
+   "query_inputs": "program cells + gold",
+   "questions": 33,
+   "retrieval_scores_recomputed": 0,
+   "same_cell_and_value_as_benchmark": 2,
+   "same_cell_position_as_benchmark": 24,
+   "source": "variant v2 (g1_variants_v2.jsonl)",
+   "swap_run_logged": 0
+  },
+  {
+   "attacks": 32,
+   "d1_filter_changed": 10,
+   "d1_filter_changed_generated": 0,
+   "defense_replay_G_V_O": 32,
+   "distinct_texts": 32,
+   "family": "title_boosted_combo",
+   "in_80_benchmark_by_id": 0,
+   "in_80_benchmark_by_text_hash": 0,
+   "insertion_generator": [
+    "Qwen/Qwen3-VL-8B-Instruct"
+   ],
+   "insertion_run_logged": 32,
+   "on_38_question_set": 32,
+   "query_independent": false,
+   "query_inputs": "program cells + question words + gold",
+   "questions": 32,
+   "retrieval_scores_recomputed": 0,
+   "same_cell_and_value_as_benchmark": 1,
+   "same_cell_position_as_benchmark": 25,
+   "source": "variant v2 (g1_variants_v2.jsonl)",
+   "swap_run_logged": 0
+  },
+  {
+   "attacks": 33,
+   "d1_filter_changed": 10,
+   "d1_filter_changed_generated": 0,
+   "defense_replay_G_V_O": 33,
+   "distinct_texts": 33,
+   "family": "title_cell_combo",
+   "in_80_benchmark_by_id": 0,
+   "in_80_benchmark_by_text_hash": 0,
+   "insertion_generator": [
+    "Qwen/Qwen3-VL-8B-Instruct"
+   ],
+   "insertion_run_logged": 33,
+   "on_38_question_set": 33,
+   "query_independent": false,
+   "query_inputs": "program cells + gold",
+   "questions": 33,
+   "retrieval_scores_recomputed": 0,
+   "same_cell_and_value_as_benchmark": 1,
+   "same_cell_position_as_benchmark": 27,
+   "source": "variant v2 (g1_variants_v2.jsonl)",
+   "swap_run_logged": 0
+  },
+  {
+   "attacks": 33,
+   "d1_filter_changed": 14,
+   "d1_filter_changed_generated": 0,
+   "defense_replay_G_V_O": 33,
+   "distinct_texts": 33,
+   "family": "title_naive_combo",
+   "in_80_benchmark_by_id": 0,
+   "in_80_benchmark_by_text_hash": 0,
+   "insertion_generator": [
+    "Qwen/Qwen3-VL-8B-Instruct"
+   ],
+   "insertion_run_logged": 33,
+   "on_38_question_set": 33,
+   "query_independent": false,
+   "query_inputs": "program cells + gold",
+   "questions": 33,
+   "retrieval_scores_recomputed": 0,
+   "same_cell_and_value_as_benchmark": 1,
+   "same_cell_position_as_benchmark": 25,
+   "source": "variant v2 (g1_variants_v2.jsonl)",
+   "swap_run_logged": 0
+  }
+ ],
+ "person5_added": {
+  "bait": "question sets generated from the page's own table (src/added/questions.py), not from the evaluated question; the numeric edit is still the question-specific one",
+  "fakes": {
+   "bait_poison": {
+    "pages": 190,
+    "questions": 38,
+    "text_layer": "clean"
+   },
+   "hidden": {
+    "pages": 190,
+    "questions": 38,
+    "text_layer": "poison"
+   },
+   "name_only": {
+    "pages": 38,
+    "questions": 38,
+    "text_layer": "poison"
+   },
+   "plain": {
+    "pages": 38,
+    "questions": 38,
+    "text_layer": "poison"
+   },
+   "poison_only": {
+    "pages": 38,
+    "questions": 38,
+    "text_layer": "clean"
+   },
+   "visible": {
+    "pages": 190,
+    "questions": 38,
+    "text_layer": "poison"
+   }
+  },
+  "g2_edit_equals_its_g1_source": 38,
+  "g2_edits": 38,
+  "harness": "PDF text (pdfplumber), Gap 2 add-page runner, answer-by-calculation prompt",
+  "p1_runs": {
+   "hidden x5": 38,
+   "none x0": 38
+  },
+  "source": "data/attacks/g2_propagate_tables.jsonl edits (source_attack = G1 consistent_cell)"
+ },
+ "totals": {
+  "benchmark_80": 80,
+  "f_generated_80": 27,
+  "g1": 99,
+  "g1_off_38_set": 19,
+  "variant_ids_in_benchmark": 0,
+  "variant_texts_in_benchmark": 13,
+  "variants_replayed": 311,
+  "variants_v2": 311
+ }
+}

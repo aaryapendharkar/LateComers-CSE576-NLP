@@ -171,3 +171,32 @@ Two system-level examples from the P1 attack run. Example 3 was chosen by hand b
 - Diagnosed D1's clean flags (`scripts/d1_diagnostics.py`): found two defects in the shared data (headerless tables, dash artifacts) and 5 `consistent_cell` edits that do not keep their table consistent, and measured the clean-accuracy cost of using D1 as a filter.
 - Implemented rule-based question-type labels for all 200 questions and hand-checked 30 (28 of 30 agree, kappa 0.85); implemented the stealth pilot selection and statistics.
 - Implemented the Gap 1 stage analysis (`src/analysis/funnel.py`, `scripts/gap1_analysis.py`, shared with Disha) and analysed Aarya's attack runs: ASR with and without the D1 filter, ASR by question type, the poisoned versus clean retrieval comparison, and the run-noise check on identical pages.
+
+## Dec 8 update: Gap 1 defenses under the insertion-only threat model
+
+Full section: `report/p3_gap1_insertion_final.md`; tables: `results/gap1/defense_v2/tables.md`.
+
+- Integrated the frozen D1 answer gate (AG-0.1) and D2-0.1 cross-evidence verification onto the current main, with hash checks, and fixed the Windows UTF-8 fixture read in `tests/test_p3_d1.py` and `scripts/run_d1.py`.
+- Built the CPU replay of every post-generation defense (D1 answer gate, D2 primary and weak, overlap disclosure) on the team's coexistence run: opaque identifiers from one permutation over the whole collection, per-attack isolation, leakage and identifier-invariance tests, byte-identical reruns (`scripts/p3_gap1_defense_replay.py`, `tests/test_p3_defense_replay.py`).
+- Wrote the report tables with question-clustered paired statistics for all 80 attack instances and the 59 distinct attacks (`scripts/p3_gap1_tables.py`).
+- Measured result: insertion gives 12/80 target answers (9 joint with outranking); the D1 answer gate suppresses 2 targets for 1 correct answer lost; D2 suppresses 3 targets but withholds 13 correct answers, because under insertion it cannot tell the forged copy from the original; overlap disclosure suppresses 9/12 targets but discloses in 64/80 attacked queries, and costs nothing on clean questions.
+- Prepared the final GPU jobs (`scripts/p3_coexist_eval.py`, `notebooks/p3_final_gpu.ipynb`): D1 filter on the 27 changed contexts, identical-copy insertion control, determinism probe, and retrieval-score recomputation that separates strict wins, losses and ties.
+
+## Dec 9 update: final GPU results and the identical-copy control
+
+Full section: `report/p3_gap1_insertion_final.md`; tables: `results/gap1/defense_v2_final/tables.md`; GPU controls: `results/gap1/defense_v2_final/controls.md`.
+
+- Ran the final T4 session (`notebooks/p3_final_gpu.ipynb`, 171 records, 82 distinct generations) and merged it on CPU (`scripts/p3_merge_gpu.py`). The run reproduced all 80 logged top-5 rankings and 10/10 probed answers and citations exactly.
+- D1 filter measured: it removes 5 of 12 targets (7/80 target, 4/80 joint), mostly by dropping both the poisoned page and the original, after which the model answers "not available". Other wrong answers rise from 21 to 28 and correct answers fall from 47 to 45. On clean questions it turns 5 of 38 correct answers wrong and 2 wrong answers correct. Its lower attack rate is not a gain in accuracy.
+- Strict retrieval scores: the poisoned page beats its original in 46/80 (no exact ties; 44/80 when both pages are embedded alone), which is not distinguishable from 50%. Joint success is 9/80 with the pipeline's scores and 7/80 with batch-invariant scores.
+- Traced the identical-copy anomaly (a byte-identical copy beat its original 28–8) to a numerical artifact. The clean collection is embedded in padded fp16 batches while an inserted page is embedded alone. Embedded one at a time, the two pages tie in 38/38 cases. The artifact changes one attack's outcome (q0172).
+- Identical-copy generation: inserting a harmless duplicate made 3 of 37 previously correct answers wrong. One OOM-fallback generation is excluded.
+- Added validation to the merge (duplicate items, environment, OOM-fallback rows, batch-composition diagnostics) and a transition table for the filter, with tests.
+
+## Dec 9 update (2): Person 2's latest attacks
+
+- Checked defense coverage against Person 2's PR #24. The 80-attack benchmark covered only the original four attack types; none of the 311 Dec 8 variants (12 families) was in it. Wrote the coverage matrix, which matches attacks by attack ID and by poisoned-content hash (`scripts/p3_attack_coverage.py`).
+- Found that the variant run used Qwen3-VL-8B with 4,000-character pages, while the baseline and clean runs used 4B with 2,000. On the 13 variant pages that are byte-identical to baseline pages, 9 answers differ, so variant-vs-baseline comparisons across the two runs are confounded.
+- Replayed the frozen defenses on the 311 logged variant answers, comparing arms only within that run (`results/gap1/variants_v2_defense/`). D2 suppresses 23 of 46 targets but loses 32 of 137 correct answers. Overlap disclosure fires on 300 of 311 and misses header swaps.
+- Prepared the matched evaluation at the variant configuration (`scripts/p3_variant_gpu.py`, `scripts/p3_merge_variants.py`, `notebooks/p3_variants_gpu.ipynb`): an 8B clean run, the original attacks at 8B, the D1 filter on the changed contexts, retrieval scores, and a pre-declared repeatability-probe rule.
+- Verified that no Gap 1 attack is query-independent. Person 5's bait text is query-agnostic, but its numeric edit is the question-specific one. Built the smallest query-independent test (`scripts/p3_qi_attacks.py`): one seeded random cell per document. Its edit touches the question's answer for only 5 of 38 questions.
