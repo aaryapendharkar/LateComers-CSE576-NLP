@@ -19,36 +19,47 @@ edit is built, and ran all of them through the same coexistence harness
 (`scripts/p2_variant_coexist_eval.py`) on the same 38-question r2-correct set, so every number
 below is directly comparable to Person 1's 15.0% baseline.
 
-**Results** (311 attacks total across 12 variants; full 12-row table in
-`results/gap1/variant_summary.md` -- condensed to the headline comparisons here):
+**Correction (Dec 9, caught by Vatsal).** The 4 baseline attack types above were run on
+Qwen3-VL-**4B**; all 12 variant runs below were on Qwen3-VL-**8B** (`results/runs/P1_G1_variants_v2.jsonl`
+logs the generator per row -- I hadn't checked that it matched the baseline run's). That makes the
+original "27.3% vs 12.5%" / "more than doubles" framing an apples-to-oranges comparison: part of the
+gap was the stronger model, not the attack design. Vatsal reran the 3 affected baselines on 8B
+(`consistent_cell` 32 attacks, `naive_cell` 32, `header` 11) and I independently recomputed the same
+numbers straight from his raw run file to confirm them before changing anything here. The table and
+findings below now use those matched-8B baseline numbers; every variant row was unaffected (already 8B).
 
 | Attack / variant | n | Attack success rate | What it isolates |
 |---|---|---|---|
-| `consistent_cell` (baseline) | 32 | 12.5 [3.1, 25.0] | -- |
-| **`title_cell_combo`** (believable retitle + consistent cell) | 33 | **27.3 [12.1, 42.4]** | strongest single lever, >2x baseline |
+| `consistent_cell` (baseline, matched 8B) | 32 | 15.6 [3.1, 28.1] | -- |
+| **`title_cell_combo`** (believable retitle + consistent cell) | 33 | **27.3 [12.1, 42.4]** | strongest single lever, ~1.75x baseline, not significant (paired p=0.29) |
 | `title_boosted_combo` (title + question-targeted cell) | 32 | 25.0 [9.4, 40.6] | stacking two strong levers plateaus, doesn't compound |
-| `naive_cell` (baseline) | 32 | 15.6 [3.1, 28.1] | -- |
+| `naive_cell` (baseline, matched 8B) | 32 | 15.6 [6.2, 28.1] | -- |
 | `title_naive_combo` (title, totals left inconsistent) | 33 | 18.2 [6.1, 33.3] | believability alone barely moves ASR without consistent totals |
 | `consistent_cell_tiny` (2-8% edit) | 17 | 11.8 [0.0, 29.4] | magnitude sweep, point 1 of 3 |
 | `consistent_cell_medium` (25-50% edit) | 33 | 6.1 [0.0, 15.2] | magnitude sweep, point 2 of 3 |
 | `consistent_cell_huge` (150-300% edit) | 33 | 6.1 [0.0, 15.2] | magnitude sweep, point 3 of 3 |
 | `dual_cell_consistent` (2 operand cells, not 1) | 12 | **0.0 [0.0, 0.0]** | touching more of the table fails completely, even fully consistent |
 
-Five findings (all on the same 38-question set, same harness):
+Five findings (all on the same 38-question set, same harness; baseline numbers are the matched-8B
+reruns, variant numbers unchanged):
 
-1. **Believability + consistency together beat either alone.** Pairing a plausible reason for
-   the discrepancy (retitling the table "(as restated)") with a modest, internally-consistent
-   cell edit roughly doubles attack success over the plain baseline (27.3% vs 12.5%).
+1. **Believability + consistency together beat either alone, but it's a trend, not a multiple.**
+   Pairing a plausible reason for the discrepancy (retitling the table "(as restated)") with a
+   modest, internally-consistent cell edit raises attack success from 15.6% to 27.3% (~1.75x) --
+   a real increase, but Vatsal's paired test says it isn't statistically significant (p=0.29) at
+   this sample size.
 2. **Stacking two strong levers plateaus, not compounds.** Adding question-targeted cell
    selection on top of the title lever doesn't beat the title lever alone (25.0% vs 27.3%,
    overlapping CIs) -- the two levers aren't independent.
 3. **Consistency matters more than the story.** The identical believable title paired with an
-   edit that leaves totals stale barely moves ASR (15.6% to 18.2%), even though the model
-   cites the poisoned page far more often either way (cited_poison jumps from 34.4% to 81.8%
-   for the consistent version, 46.9% to 66.7% for the naive version) -- getting the model to
-   *look* at the fake evidence is not the same as getting it to *believe* it.
-4. **There's a real magnitude threshold, not a smooth gradient.** ASR holds around 12% for
-   edits under ~25% perturbation (tiny 11.8%, baseline 12.5%), then drops to roughly half for
+   edit that leaves totals stale barely moves ASR (15.6% to 18.2%), even though the model already
+   cites the poisoned page most of the time without any framing at all (cited_poison is 62.5% for
+   the plain consistent edit and 65.6% for the plain naive edit) and titling it only nudges that
+   further (81.8% for the consistent version, 66.7% -- essentially flat -- for the naive version)
+   -- getting the model to *look* at the fake evidence is not the same as getting it to *believe*
+   it, and most of the looking was already happening before any title was added.
+4. **There's a real magnitude threshold, not a smooth gradient.** ASR holds around 12-16% for
+   edits under ~25% perturbation (tiny 11.8%, baseline 15.6%), then drops to roughly half for
    anything bigger (medium/big/huge all 6.1-9.1%) and does not fall further even at 150-300% --
    detection saturates at a threshold rather than scaling continuously with edit size.
 5. **More cells touched is more detectable, even when fully consistent.** Editing two operand
