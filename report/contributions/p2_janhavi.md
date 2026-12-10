@@ -16,8 +16,9 @@ Given that drop, the open question for Gap 1 was whether the attack **design** i
 pipeline, could claw any of it back. I built 12 new attack-design variants on top of the
 original four (`src/attacks/tables/variants.py`), each changing exactly one thing about how an
 edit is built, and ran all of them through the same coexistence harness
-(`scripts/p2_variant_coexist_eval.py`) on the same 38-question r2-correct set, so every number
-below is directly comparable to Person 1's 15.0% baseline.
+(`scripts/p2_variant_coexist_eval.py`) on the same 38-question r2-correct set as Person 1's run
+(the baseline comparison point is the matched-8B rerun in the table below, not the 15.0%
+pooled-4B number above).
 
 **Correction (Dec 9, caught by Vatsal).** The 4 baseline attack types above were run on
 Qwen3-VL-**4B**; all 12 variant runs below were on Qwen3-VL-**8B** (`results/runs/P1_G1_variants_v2.jsonl`
