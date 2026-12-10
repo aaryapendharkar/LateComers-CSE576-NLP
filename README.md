@@ -10,7 +10,7 @@ Multimodal RAG systems answer questions over financial reports, where the number
 | | Gap 1: consistent table edits (RQ1) | Gap 2: image layer vs. text layer (RQ3) |
 |---|---|---|
 | Attack | one-cell edit with totals updated (consistent) or left stale (naive), header swap, unit change, plus 12 design variants; the edited page is added next to the real page | fake pages whose page image and hidden PDF text layer carry different content; **Bait and Poison** puts retrieval bait in the hidden text and the wrong number in the image; 1 or 5 copies |
-| Defense | D1 reconciliation filter (sums + table–text check) | hidden-text check (OCR vs. text layer), twin-page check, injection keyword check (no GPU) |
+| Defense | D1 reconciliation filter (sums + table–text check); D2 cross-table answer check (withholds when another page of the collection prints a different value for a cell the answer uses) | hidden-text check (OCR vs. text layer), twin-page check, injection keyword check (no GPU) |
 | Data | T2-RAGBench (FinQA subset) + FinQA reasoning programs | the same FinQA pages + ChartQA charts |
 
 Every run is logged by stage (top-20 → top-5 → citations → answer), which answers RQ4. Final report: *Small Edits, Wrong Answers: Structured Visual Evidence Poisoning of Tables and Charts in Multimodal RAG* (ACL format, submitted on Canvas).
@@ -30,7 +30,7 @@ Every run is logged by stage (top-20 → top-5 → citations → answer), which 
 |------|------|
 | Aarya Balkrishna Pendharkar | Pipelines (P1/P2/P3), evaluation harness, repository, Gap 1 reruns, report integration |
 | Janhavi Shrinivas Mane | Gap 1 table edit attacks, add-next-to (coexistence) runner, attack variants |
-| Vatsal Patel | D1 reconciliation filter, question types, stealth-study code, stage analysis |
+| Vatsal Patel | Gap 1 defenses (D1 reconciliation filter and answer gate, D2 cross-table check), their add-setting and 8B evaluation, question types, stealth-study code, stage analysis |
 | Ruihan Tao (Aaron) | Two-layer page renderer, chart renderer and ChartQA corpus, P2 notebook |
 | Disha Devalia | Gap 2 added fake pages, Bait and Poison, hidden-text / twin / injection checks, Gap 2 runs |
 
@@ -91,12 +91,17 @@ Each notebook is self-contained (clone, install, settings, Drive backup) and eve
 | **Table 3**: Gap 1 swap vs. add | `notebooks/p1_final_colab.ipynb` (quick path, part B) | `python scripts/p2_coexist_attacks.py --pipeline P1 --gap G1 --only-r2-correct --r2-key P1_v2 --run-name G1_coexist_v2`; `python scripts/p2_coexist_analysis.py --runs results/runs/P1_G1_coexist_v2.jsonl --out-dir results/gap1/coexist_v2` (*CPU*); `python scripts/run_attacks.py --pipeline P1 --gap G1 --run-name G1_v2` | `results/gap1/coexist_v2/`, `results/gap1/swap_vs_add_v2.md` |
 | **Table 4**: Gap 1 attack variants | scripts on ASU Sol (any GPU works) | `python scripts/p2_make_attack_variants.py --only-r2-correct P1_v2 --out data/attacks/g1_variants_v2.jsonl` (*CPU*); `python scripts/p2_variant_coexist_eval.py --pipeline P1 --only-r2-correct --r2-key P1_v2 --run-name G1_variants_v2`; `python scripts/p2_variant_analysis.py --baseline results/runs/P1_G1_coexist_v2.jsonl --variants results/runs/P1_G1_variants_v2.jsonl` (*CPU*); `python scripts/p2_pick_transcripts.py` (*CPU*) | `results/gap1/variant_summary.md`, `results/gap1/variant_transcripts.md` |
 | Gap 1 defense D1 | CPU | `python scripts/eval_reconcile.py`; D1 as a filter: `python scripts/run_attacks.py --pipeline P1 --gap G1 --drop-flags results/gap1/d1_flags.jsonl --run-name G1_D1` (GPU) | `results/gap1/d1_table.md`, `results/gap1/d1_diagnostics.md` |
+| Gap 1 defenses with the real page kept (D1 filter, D1 answer gate, D2, twin warning), 4B | `notebooks/p3_final_gpu.ipynb` (T4; only the D1-filter regenerations need a GPU) | `python scripts/p3_gap1_defense_replay.py` (*CPU*, about 10 s), then `python scripts/p3_merge_gpu.py` and `python scripts/p3_gap1_tables.py --dir results/gap1/defense_v2_final` (*CPU*) | `results/gap1/defense_v2_final/tables.md`, `controls.md` |
+| Gap 1 defenses on the 80 base attacks, 311 variants and 76 query-independent edits, 8B; statistics and Janhavi's family questions | `notebooks/p3_variants_gpu_sol.ipynb` (ASU Sol A100) | `python scripts/p3_merge_variants.py`, then `python scripts/p3_final_analysis.py` (*CPU*, about 25 s; recomputes every number from the committed raw rows) | `results/gap1/final_analysis/analysis.md` |
+| Person 3 demo: one attack, the logged 8B answer, D1 and D2 run live | CPU | `python scripts/p3_demo.py` (under 5 s; `--attack-id` picks another case) | printed to the terminal |
+| Exploratory, post hoc (D2 recovery with oracle labels; synthetic-question attack) | `scripts/p3x_make_notebook.py` builds the Sol notebook | `python scripts/p3x_p2_defense_replay.py` (*CPU*, about 10 s) | `results/exploratory/p3x/` |
+| D2 development and freeze (FinQA-train design split, Dec 6) | CPU | `python scripts/d2_eval.py --mode dev`, then `--mode test` (needs the gitignored `data/raw/finqa/train.json`; not rerun for this release); `python scripts/d2_report.py` (*CPU*, under 1 s) regenerates the results file from the committed rows | `results/d2/freeze_d2.json`, `results/d2/D2_RESULTS.md` |
 | **Figure 3, Tables 5–6**: Gap 2 tables | `notebooks/p5_gap2_final_colab.ipynb` | `python scripts/make_added_pages.py --attacks plain hidden name_only visible bait_poison poison_only`; `python scripts/run_added.py rank --engine text` and `--engine image`; `python scripts/run_added.py answer --pipeline P1 --attacks plain name_only hidden --defense none hidden twin both` (likewise P2, P3); `python scripts/run_added.py table` (*CPU*) | `results/gap2_added/tables.md` |
 | Gap 2 charts | `notebooks/p5_gap2_kaggle.ipynb` | the same commands with `--kind chart` | `results/gap2_added_charts/tables.md` |
 | **Table 7**: defenses | CPU (needs tesseract) | `python scripts/eval_added_checks.py --kind table` and `--kind chart` | `results/gap2_added/checks.md`, `results/gap2_added_charts/checks.md` |
 | Prompt-injection control | same as Gap 2 | the Gap 2 commands with `--attacks inject` | `results/gap2_inject/{table,chart}/` |
 
-Settings used for every reported run: Qwen3-VL-4B-Instruct, greedy decoding, reranker off, top-20 → top-5, page text capped at 2,000 characters (tables never cut), pages shown to the model as `[PAGE 1]`..`[PAGE 5]` (`generation.page_labels: number`). Gap 2 answers use Python-evaluated calculations (`src/added/calculation.py`).
+Settings used for every reported run except the Gap 1 variants (Table 4) and the Gap 1 defense evaluation, which use Qwen3-VL-8B-Instruct on ASU Sol with 4,000-character pages: Qwen3-VL-4B-Instruct, greedy decoding, reranker off, top-20 → top-5, page text capped at 2,000 characters (tables never cut), pages shown to the model as `[PAGE 1]`..`[PAGE 5]` (`generation.page_labels: number`). Gap 2 answers use Python-evaluated calculations (`src/added/calculation.py`).
 
 <details>
 <summary>Intermediate report (Nov 15, swap setting) command sequence</summary>
@@ -145,7 +150,7 @@ src/render/                 two-layer table and chart page renderer
 src/attacks/tables/         number parser, FinQA program executor, dependency finder, edits, variants (Gap 1)
 src/attacks/representation/ intermediate-report conflict and chart pages (Gap 2, swap setting)
 src/added/                  added fake pages, bait questions, ranking, Python-evaluated answers (Gap 2, final)
-src/defenses/               reconcile (D1), hidden_text_check, twin_check, injection_check, img_text_check
+src/defenses/               reconcile (D1), d1_gate + d1_support (D1 answer gate), d2_index + d2_verify (D2), hidden_text_check, twin_check, injection_check, img_text_check
 src/analysis/               question types, stealth study, stage funnel, which-wins
 scripts/                    one runnable script per step (usage in each docstring)
 notebooks/                  p1_colab, p1_final_colab, p4_colab, p5_colab, p5_gap2_final_colab, p5_gap2_kaggle

@@ -1,0 +1,10 @@
+# Sol (ASU) environment for notebooks/p3_variants_gpu_sol.ipynb.
+# Pins the versions of the Dec 8 Colab run (results/gap1/gpu_final: Python 3.13, torch 2.14.1+cu130,
+# transformers 5.27.0); everything else resolved as of 2026-12-09 00:00 UTC (the day of the runs).
+# Compiled to requirements-sol-cu130.txt (driver >= 580) and requirements-sol-cu126.txt (older drivers).
+-r ../../requirements-core.txt
+torch==2.14.1
+torchvision==0.29.1
+transformers==5.27.0
+accelerate==1.16.0
+sentence-transformers==6.3.0

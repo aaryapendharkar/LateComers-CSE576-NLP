@@ -1,0 +1,11 @@
+{
+ "attacks_sha256": "dcd71650c5aac779217c63086e824bd4e0f50bfe2d31acd3bdc946125a790f46",
+ "documents_built": 35,
+ "documents_planned": 35,
+ "documents_without_edit": [],
+ "experiment_id": "P3X-P2-synqa-v1",
+ "frozen_at_epoch": 1796840892.0139205,
+ "inputs_used": "document text only (no question, program, gold or target)",
+ "pages": 140,
+ "partial": false
+}

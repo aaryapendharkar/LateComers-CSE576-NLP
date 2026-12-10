@@ -1,0 +1,23 @@
+{
+ "python": "3.13.7",
+ "torch": "2.14.1+cu130",
+ "torch_cuda": "13.0",
+ "torchvision": "0.29.1+cu130",
+ "transformers": "5.27.0",
+ "accelerate": "1.16.0",
+ "sentence_transformers": "6.3.0",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "capability": [
+  8,
+  0
+ ],
+ "bf16_supported": true,
+ "cudnn": 92400,
+ "gpu_matmul_ok": true,
+ "platform": "ASU Sol",
+ "slurm_job": "3466893",
+ "host": "sg001",
+ "driver": "615.71.09",
+ "lock": "configs/sol/requirements-sol-cu130.txt",
+ "lock_sha256": "1d7acc5bd3cb4428f04c9bebb15e68e72d0de15672373018b7b3c2c45f15c7d5"
+}

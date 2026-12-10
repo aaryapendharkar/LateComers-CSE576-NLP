@@ -1,0 +1,13 @@
+{
+ "backend": "real",
+ "python": "3.13.7",
+ "torch": "2.14.1+cu130",
+ "transformers": "5.27.0",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "generator": "Qwen/Qwen3-VL-8B-Instruct",
+ "max_page_chars": 4000,
+ "dtype": "bfloat16",
+ "model_revision": null,
+ "slurm_job": "3466893",
+ "host": "sg001"
+}

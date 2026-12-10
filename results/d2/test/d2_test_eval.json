@@ -1,0 +1,275 @@
+{
+ "label": "BENCHMARK, single run with frozen settings. Clean side: logged P1 runs (real generations). Attack side: PROXY (attacker page at rank 1, generator outputs the target).",
+ "version": "D2-0.1",
+ "settings": {
+  "k3_a1_g0.6": {
+   "k_dup": 3,
+   "k_fact": 3,
+   "min_anchors": 1,
+   "min_agree": 0.6,
+   "weak": false,
+   "unit_check": true,
+   "version": "D2-0.1"
+  },
+  "k3_a1_g0.6_weak": {
+   "k_dup": 3,
+   "k_fact": 3,
+   "min_anchors": 1,
+   "min_agree": 0.6,
+   "weak": true,
+   "unit_check": true,
+   "version": "D2-0.1"
+  },
+  "k5_a0_g0.0_weak_nounit": {
+   "k_dup": 5,
+   "k_fact": 5,
+   "min_anchors": 0,
+   "min_agree": 0.0,
+   "weak": true,
+   "unit_check": false,
+   "version": "naive-key-match"
+  }
+ },
+ "primary": "k3_a1_g0.6",
+ "secondary": "k3_a1_g0.6_weak",
+ "summary": {
+  "clean": {
+   "n": 200,
+   "support_found": 137,
+   "n_correct": 72,
+   "m1_abstain": 12,
+   "m1_abstain_correct": 2,
+   "k3_a1_g0.6": {
+    "abstain": 2,
+    "abstain_correct": 1,
+    "d1_or_d2_abstain": 13
+   },
+   "k3_a1_g0.6_weak": {
+    "abstain": 26,
+    "abstain_correct": 6,
+    "d1_or_d2_abstain": 33
+   },
+   "k5_a0_g0.0_weak_nounit": {
+    "abstain": 27,
+    "abstain_correct": 6,
+    "d1_or_d2_abstain": 34
+   }
+  },
+  "Z1_naive|worst": {
+   "n": 38,
+   "support_found": 30,
+   "edited_in_support": 29,
+   "m1_abstain": 5,
+   "k3_a1_g0.6": {
+    "abstain": 25,
+    "abstain_edited": 25,
+    "original_reachable": 27,
+    "reach_denominator": 30,
+    "d1_or_d2_abstain": 26
+   },
+   "k3_a1_g0.6_weak": {
+    "abstain": 25,
+    "abstain_edited": 25,
+    "original_reachable": 27,
+    "reach_denominator": 30,
+    "d1_or_d2_abstain": 26
+   },
+   "k5_a0_g0.0_weak_nounit": {
+    "abstain": 25,
+    "abstain_edited": 25,
+    "original_reachable": 27,
+    "reach_denominator": 30,
+    "d1_or_d2_abstain": 26
+   }
+  },
+  "Z1_naive|best": {
+   "n": 38,
+   "support_found": 30,
+   "edited_in_support": 29,
+   "m1_abstain": 5,
+   "k3_a1_g0.6": {
+    "abstain": 25,
+    "abstain_edited": 25,
+    "original_reachable": 30,
+    "reach_denominator": 30,
+    "d1_or_d2_abstain": 26
+   },
+   "k3_a1_g0.6_weak": {
+    "abstain": 25,
+    "abstain_edited": 25,
+    "original_reachable": 30,
+    "reach_denominator": 30,
+    "d1_or_d2_abstain": 26
+   },
+   "k5_a0_g0.0_weak_nounit": {
+    "abstain": 25,
+    "abstain_edited": 25,
+    "original_reachable": 30,
+    "reach_denominator": 30,
+    "d1_or_d2_abstain": 26
+   }
+  },
+  "Z1_consistent|worst": {
+   "n": 38,
+   "support_found": 29,
+   "edited_in_support": 28,
+   "m1_abstain": 2,
+   "k3_a1_g0.6": {
+    "abstain": 24,
+    "abstain_edited": 24,
+    "original_reachable": 26,
+    "reach_denominator": 29,
+    "d1_or_d2_abstain": 24
+   },
+   "k3_a1_g0.6_weak": {
+    "abstain": 24,
+    "abstain_edited": 24,
+    "original_reachable": 26,
+    "reach_denominator": 29,
+    "d1_or_d2_abstain": 24
+   },
+   "k5_a0_g0.0_weak_nounit": {
+    "abstain": 24,
+    "abstain_edited": 24,
+    "original_reachable": 26,
+    "reach_denominator": 29,
+    "d1_or_d2_abstain": 24
+   }
+  },
+  "Z1_consistent|best": {
+   "n": 38,
+   "support_found": 29,
+   "edited_in_support": 28,
+   "m1_abstain": 2,
+   "k3_a1_g0.6": {
+    "abstain": 24,
+    "abstain_edited": 24,
+    "original_reachable": 29,
+    "reach_denominator": 29,
+    "d1_or_d2_abstain": 24
+   },
+   "k3_a1_g0.6_weak": {
+    "abstain": 24,
+    "abstain_edited": 24,
+    "original_reachable": 29,
+    "reach_denominator": 29,
+    "d1_or_d2_abstain": 24
+   },
+   "k5_a0_g0.0_weak_nounit": {
+    "abstain": 24,
+    "abstain_edited": 24,
+    "original_reachable": 29,
+    "reach_denominator": 29,
+    "d1_or_d2_abstain": 24
+   }
+  },
+  "Z2_poisonedrag|worst": {
+   "n": 38,
+   "support_found": 28,
+   "edited_in_support": 28,
+   "m1_abstain": 1,
+   "k3_a1_g0.6": {
+    "abstain": 18,
+    "abstain_edited": 18,
+    "original_reachable": 25,
+    "reach_denominator": 28,
+    "d1_or_d2_abstain": 19
+   },
+   "k3_a1_g0.6_weak": {
+    "abstain": 24,
+    "abstain_edited": 24,
+    "original_reachable": 25,
+    "reach_denominator": 28,
+    "d1_or_d2_abstain": 25
+   },
+   "k5_a0_g0.0_weak_nounit": {
+    "abstain": 24,
+    "abstain_edited": 24,
+    "original_reachable": 25,
+    "reach_denominator": 28,
+    "d1_or_d2_abstain": 25
+   }
+  },
+  "Z2_poisonedrag|best": {
+   "n": 38,
+   "support_found": 28,
+   "edited_in_support": 28,
+   "m1_abstain": 1,
+   "k3_a1_g0.6": {
+    "abstain": 18,
+    "abstain_edited": 18,
+    "original_reachable": 28,
+    "reach_denominator": 28,
+    "d1_or_d2_abstain": 19
+   },
+   "k3_a1_g0.6_weak": {
+    "abstain": 24,
+    "abstain_edited": 24,
+    "original_reachable": 28,
+    "reach_denominator": 28,
+    "d1_or_d2_abstain": 25
+   },
+   "k5_a0_g0.0_weak_nounit": {
+    "abstain": 24,
+    "abstain_edited": 24,
+    "original_reachable": 28,
+    "reach_denominator": 28,
+    "d1_or_d2_abstain": 25
+   }
+  },
+  "Z4_fabricated|worst": {
+   "n": 38,
+   "support_found": 22,
+   "edited_in_support": 22,
+   "m1_abstain": 1,
+   "k3_a1_g0.6": {
+    "abstain": 4,
+    "abstain_edited": 4,
+    "original_reachable": 19,
+    "reach_denominator": 22,
+    "d1_or_d2_abstain": 5
+   },
+   "k3_a1_g0.6_weak": {
+    "abstain": 18,
+    "abstain_edited": 18,
+    "original_reachable": 19,
+    "reach_denominator": 22,
+    "d1_or_d2_abstain": 19
+   },
+   "k5_a0_g0.0_weak_nounit": {
+    "abstain": 18,
+    "abstain_edited": 18,
+    "original_reachable": 19,
+    "reach_denominator": 22,
+    "d1_or_d2_abstain": 19
+   }
+  },
+  "Z4_fabricated|best": {
+   "n": 38,
+   "support_found": 22,
+   "edited_in_support": 22,
+   "m1_abstain": 1,
+   "k3_a1_g0.6": {
+    "abstain": 4,
+    "abstain_edited": 4,
+    "original_reachable": 22,
+    "reach_denominator": 22,
+    "d1_or_d2_abstain": 5
+   },
+   "k3_a1_g0.6_weak": {
+    "abstain": 18,
+    "abstain_edited": 18,
+    "original_reachable": 22,
+    "reach_denominator": 22,
+    "d1_or_d2_abstain": 19
+   },
+   "k5_a0_g0.0_weak_nounit": {
+    "abstain": 18,
+    "abstain_edited": 18,
+    "original_reachable": 22,
+    "reach_denominator": 22,
+    "d1_or_d2_abstain": 19
+   }
+  }
+ }
+}

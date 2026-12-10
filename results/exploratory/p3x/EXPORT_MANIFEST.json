@@ -1,0 +1,20 @@
+{
+ "experiment_ids": [
+  "P3X-P1-recovery-v1",
+  "P3X-P2-synqa-v1"
+ ],
+ "exported_at_epoch": 1796841506.3427129,
+ "files": {
+  "p3x/environment.json": "a5dbf0288f6b0e70217add5a09d5cefb1fb351bc12442244f14bd27558f01b35",
+  "p3x/p1x/rows.jsonl": "e16b2a53a682fadef6837f9f7a5fe8454a089579c4f25ddb46379de1cd781451",
+  "p3x/p2x/attacks_frozen.jsonl": "dcd71650c5aac779217c63086e824bd4e0f50bfe2d31acd3bdc946125a790f46",
+  "p3x/p2x/freeze_manifest.json": "4a9137b2b868102c08d3630594ffd23eefb585996388b7119a409389b0b64cbe",
+  "p3x/p2x/rows.jsonl": "c8157ddd33724e049a27b833b6c58af58706e4e8aa252a92148af6f118d9063c",
+  "p3x/p2x/synthetic_qa.jsonl": "16123a5f2e444feb118f3ac2b33cea1e819f1e54a422b811ffb39098a4ecb5e8",
+  "p3x/results/exploratory/p1x/eval_key.jsonl": "bf0f95840b75c47109ef78610ea5396524a3d8b9c1833b52395749551c15660b",
+  "p3x/results/exploratory/p1x/manifest.json": "62f2f2054f6debe429580b41844ecd07bf31225323cfe9215b90b05fcf7f8209",
+  "p3x/results/exploratory/p2x/source_docs.json": "c6e7d644cf202cddaa3193cc0998f3907191d6f223e0635f7d0ae86e15fbda1c",
+  "p3x/summary.json": "c100c23e6d7613fbbc2d0ea40761966fb0ff01671bb52ef02facea7aad443453"
+ },
+ "status": "EXPLORATORY (post-hoc). Not part of the frozen D1/D2 benchmark."
+}

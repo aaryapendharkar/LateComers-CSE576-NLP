@@ -1,0 +1,34 @@
+{
+ "version": "D2-0.1",
+ "rule": "clean abstain <= 0.03 on dev; max Z1 detection; tie-breaks",
+ "primary": {
+  "k_dup": 3,
+  "k_fact": 3,
+  "min_anchors": 1,
+  "min_agree": 0.6,
+  "weak": false,
+  "unit_check": true,
+  "version": "D2-0.1"
+ },
+ "secondary_weak_predeclared": {
+  "k_dup": 3,
+  "k_fact": 3,
+  "min_anchors": 1,
+  "min_agree": 0.6,
+  "weak": true,
+  "unit_check": true,
+  "version": "D2-0.1"
+ },
+ "chosen_dev": {
+  "name": "k3_a1_g0.6",
+  "clean_abstain_rate": 0.0019569471624266144,
+  "z1_detection": 0.9284552845528455
+ },
+ "code_sha256": {
+  "src/defenses/d2_verify.py": "ec95f3e3aad737c8616b981b61ba913946f6e61e7e34167c74ef15a9d36898a8",
+  "src/defenses/d2_index.py": "53578e7f561f8f43347ff208e414b829407572fa990a3df002007d52c89e535b",
+  "scripts/d2_zoo.py": "66685648881ba8fb6a9f851716cfa781a14b51276ef5b0b1f448187057ba6b26",
+  "scripts/d2_eval.py": "b672d14c75678736d6572d10f603c7198fecbaf785d8daca56790963fc27998e"
+ },
+ "split_manifest_sha256": "6c56e56efca4ae6847107adf54321c3e20ca26dc157e889ea73372789b71e54a"
+}
