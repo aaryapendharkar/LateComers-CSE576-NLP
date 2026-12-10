@@ -94,6 +94,7 @@ Each notebook is self-contained (clone, install, settings, Drive backup) and eve
 | Gap 1 defenses with the real page kept (D1 filter, D1 answer gate, D2, twin warning), 4B | `notebooks/p3_final_gpu.ipynb` (T4; only the D1-filter regenerations need a GPU) | `python scripts/p3_gap1_defense_replay.py` (*CPU*, about 10 s), then `python scripts/p3_merge_gpu.py` and `python scripts/p3_gap1_tables.py --dir results/gap1/defense_v2_final` (*CPU*) | `results/gap1/defense_v2_final/tables.md`, `controls.md` |
 | **Table 5**: Gap 1 defenses on the 80 base attacks, 311 variants and 76 query-independent edits, 8B; statistics and Janhavi's family questions | `notebooks/p3_variants_gpu_sol.ipynb` (ASU Sol A100) | `python scripts/p3_merge_variants.py`, then `python scripts/p3_final_analysis.py` (*CPU*, about 25 s; recomputes every number from the committed raw rows) | `results/gap1/final_analysis/analysis.md` |
 | Person 3 demo: one attack, the logged 8B answer, D1 and D2 run live | CPU | `python scripts/p3_demo.py` (under 5 s; `--attack-id` picks another case) | printed to the terminal |
+| Gap 2 demo: builds one Bait and Poison page and runs the hidden-text and twin checks on it | CPU (needs poppler and tesseract) | `python scripts/gap2_demo.py` (`--attack hidden` or `visible` shows another fake). `notebooks/demo_colab.ipynb` runs both demos on Colab | printed to the terminal |
 | Exploratory, post hoc (D2 recovery with oracle labels; synthetic-question attack) | `scripts/p3x_make_notebook.py` builds the Sol notebook | `python scripts/p3x_p2_defense_replay.py` (*CPU*, about 10 s) | `results/exploratory/p3x/` |
 | D2 development and freeze (FinQA-train design split, Dec 6) | CPU | `python scripts/d2_eval.py --mode dev`, then `--mode test` (needs the gitignored `data/raw/finqa/train.json`; not rerun for this release); `python scripts/d2_report.py` (*CPU*, under 1 s) regenerates the results file from the committed rows | `results/d2/freeze_d2.json`, `results/d2/D2_RESULTS.md` |
 | **Figure 3, Tables 6–8**: Gap 2 tables | `notebooks/p5_gap2_final_colab.ipynb` | `python scripts/make_added_pages.py --attacks plain hidden name_only visible bait_poison poison_only`; `python scripts/run_added.py rank --engine text` and `--engine image`; `python scripts/run_added.py answer --pipeline P1 --attacks plain name_only hidden --defense none hidden twin both` (likewise P2, P3); `python scripts/run_added.py table` (*CPU*) | `results/gap2_added/tables.md` |
@@ -153,7 +154,7 @@ src/added/                  added fake pages, bait questions, ranking, Python-ev
 src/defenses/               reconcile (D1), d1_gate + d1_support (D1 answer gate), d2_index + d2_verify (D2), hidden_text_check, twin_check, injection_check, img_text_check
 src/analysis/               question types, stealth study, stage funnel, which-wins
 scripts/                    one runnable script per step (usage in each docstring)
-notebooks/                  p1_colab, p1_final_colab, p4_colab, p5_colab, p5_gap2_final_colab, p5_gap2_kaggle
+notebooks/                  demo_colab (both demos, no GPU), p1_colab, p1_final_colab, p3_final_gpu, p3_variants_gpu, p3_variants_gpu_sol, p4_colab, p5_colab, p5_gap2_final_colab, p5_gap2_kaggle
 results/                    run logs and report tables (committed)
 report/                     figures/ and contributions/ (one file per person)
 tests/                      unit tests (pytest), fixtures/ with mock data
@@ -180,18 +181,18 @@ These attacks are dual-use. All attacks were run only on our own pipelines over 
 
 ## License
 
-© 2026 Aarya Balkrishna Pendharkar, Janhavi Shrinivas Mane, Disha Devalia, Ruihan Tao, Vatsal Patel
-Developed as a course project for **CSE 576: Topics in NLP, Fall 2026**, at **Arizona State University**.
+© 2026 Aarya Balkrishna Pendharkar, Janhavi Shrinivas Mane, Disha Devalia, Ruihan Tao, Vatsal Patel<br>
+Developed as a course project for **CSE 576: Topics in NLP, Fall 2026**, at **Arizona State University**.<br>
 Course instructor: **Dr. Vivek Gupta**.
 
-**Our code** (everything under `src/`, `scripts/`, `tests/`, `notebooks/`, `configs/` and `report/`) is released under the [MIT License](LICENSE).
+**Our work** (everything under `src/`, `scripts/`, `tests/`, `notebooks/`, `configs/`, `report/`, `docs/` and `results/`, and the files in the repository root) is released under the [MIT License](LICENSE). Dataset text quoted in our result logs keeps the license of its dataset.
 
-**Third-party data, models and tools are not covered by our license** and keep their own terms. Files we derived from a dataset stay under that dataset's license.
+**Third-party data, models and tools are not covered by our license** and keep their own terms. Files we derived from a dataset stay under that dataset's license. The required notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 | Third-party component | Used for | License | Derived files in this repo |
 |---|---|---|---|
 | [T2-RAGBench](https://huggingface.co/datasets/G4KMU/t2-ragbench) (Strich et al., 2026) | FinQA questions and page text | CC BY 4.0 | `data/docs.jsonl`, `data/examples.jsonl`, `data/added/`, FinQA-based files in `data/attacks/` |
-| [FinQA](https://github.com/czyssrs/FinQA) (Chen et al., 2021) | reasoning programs | see the FinQA repository (MIT) | programs joined into `data/examples.jsonl` |
+| [FinQA](https://github.com/czyssrs/FinQA) (Chen et al., 2021) | reasoning programs | MIT, © 2021 Zhiyu Chen | programs joined into `data/examples.jsonl` |
 | [ChartQA](https://github.com/vis-nlp/ChartQA) (Masry et al., 2022) | charts, CSV tables and questions | GPL-3.0 | `data/chart_docs.jsonl`, `data/chart_examples.jsonl`, `data/added_charts/`, chart files in `data/attacks/` |
 | [BAAI/bge-m3](https://huggingface.co/BAAI/bge-m3) | P1 retrieval | MIT | none (downloaded at run time) |
 | [vidore/colpali-v1.3](https://huggingface.co/vidore/colpali-v1.3) | P2 retrieval | MIT (adapter); its PaliGemma base model is under the Gemma terms | none |
