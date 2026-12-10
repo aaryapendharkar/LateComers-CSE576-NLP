@@ -36,8 +36,11 @@ recognised by its identifier.
 
 **Development, freeze and independence.** D2's settings were chosen on a FinQA-train design split that shares no
 report with the benchmark (525 pages, 1,533 clean questions, D2's own edited-copy attacks; `results/d2/freeze_d2.json`,
-`results/d2/D2_RESULTS.md`), tuned on clean pages and edited copies only, and frozen on Dec 6 (commit `aab8736`). The
-same commit then ran D2 once, as a CPU proxy that assumes the generator outputs the target, on edited copies built from
+`results/d2/D2_RESULTS.md`), tuned on clean pages and edited copies only, and frozen before it was run on any of
+Person 2's attacks. The freeze is commit `aab8736` (Dec 6) in Person 3's local history, which was not pushed; on this
+repository the identical D2 files (same SHA-256 as recorded in `freeze_d2.json`) first appear on Dec 8 at 22:26
+(`11ed7df`), after the variants were committed (16:07) and before they were evaluated (Dec 9, `5f34434`). The freeze
+commit then ran D2 once, as a CPU proxy that assumes the generator outputs the target, on edited copies built from
 Person 2's 99 base attacks (committed Nov 13). Those base attacks therefore predate the freeze and were seen once
 after it, but no setting was changed afterwards. Person 2's 12 variant families (311 attacks) were first committed on Dec 8
 (`fad4685`), after the freeze, so they are the only attack set D2 was not exposed to before evaluation.
