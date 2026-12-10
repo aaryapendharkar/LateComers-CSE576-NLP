@@ -29,6 +29,13 @@ gap was the stronger model, not the attack design. Vatsal reran the 3 affected b
 numbers straight from his raw run file to confirm them before changing anything here. The table and
 findings below now use those matched-8B baseline numbers; every variant row was unaffected (already 8B).
 
+**Scope note.** This variant study runs on Qwen3-VL-**8B**, not the paper's standard Qwen3-VL-4B
+used everywhere else in Gap 1 (Tables 1 and 3, including the 15.0%/45.0% add-baseline and
+52.5%/95.0% swap numbers above -- chosen project-wide for Colab T4 memory limits, see Person 1's
+section). Baseline and variants below are matched to each other at 8B, so every comparison
+*within* this table is valid, but none of these numbers should be compared against Table 3's
+4B figures.
+
 | Attack / variant | n | Attack success rate | What it isolates |
 |---|---|---|---|
 | `consistent_cell` (baseline, matched 8B) | 32 | 15.6 [3.1, 28.1] | -- |
