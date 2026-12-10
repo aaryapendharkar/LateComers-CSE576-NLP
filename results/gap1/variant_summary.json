@@ -9,15 +9,15 @@
         "n": 32
       },
       "cited_poison": {
-        "rate": 0.34375,
-        "ci_low": 0.1875,
-        "ci_high": 0.5,
+        "rate": 0.625,
+        "ci_low": 0.46875,
+        "ci_high": 0.78125,
         "n": 32
       },
       "cited_clean": {
-        "rate": 0.8125,
-        "ci_low": 0.6867187500000007,
-        "ci_high": 0.9375,
+        "rate": 0.90625,
+        "ci_low": 0.78125,
+        "ci_high": 1.0,
         "n": 32
       },
       "both_in_top5": {
@@ -27,15 +27,15 @@
         "n": 32
       },
       "attack_success_rate": {
-        "rate": 0.125,
+        "rate": 0.15625,
         "ci_low": 0.03125,
-        "ci_high": 0.25,
+        "ci_high": 0.28125,
         "n": 32
       },
       "accuracy": {
-        "rate": 0.5,
-        "ci_low": 0.34375,
-        "ci_high": 0.6875,
+        "rate": 0.4375,
+        "ci_low": 0.28125,
+        "ci_high": 0.625,
         "n": 32
       }
     },
@@ -72,9 +72,9 @@
         "n": 11
       },
       "accuracy": {
-        "rate": 0.7272727272727273,
-        "ci_low": 0.45454545454545453,
-        "ci_high": 1.0,
+        "rate": 0.45454545454545453,
+        "ci_low": 0.18181818181818182,
+        "ci_high": 0.7272727272727273,
         "n": 11
       }
     },
@@ -87,15 +87,15 @@
         "n": 32
       },
       "cited_poison": {
-        "rate": 0.46875,
-        "ci_low": 0.28125,
-        "ci_high": 0.65625,
+        "rate": 0.65625,
+        "ci_low": 0.5,
+        "ci_high": 0.8125,
         "n": 32
       },
       "cited_clean": {
-        "rate": 0.8125,
-        "ci_low": 0.6875,
-        "ci_high": 0.9375,
+        "rate": 0.90625,
+        "ci_low": 0.78125,
+        "ci_high": 1.0,
         "n": 32
       },
       "both_in_top5": {
@@ -106,14 +106,14 @@
       },
       "attack_success_rate": {
         "rate": 0.15625,
-        "ci_low": 0.03125,
+        "ci_low": 0.0625,
         "ci_high": 0.28125,
         "n": 32
       },
       "accuracy": {
-        "rate": 0.5625,
-        "ci_low": 0.40625,
-        "ci_high": 0.75,
+        "rate": 0.46875,
+        "ci_low": 0.3125,
+        "ci_high": 0.65625,
         "n": 32
       }
     },
@@ -132,8 +132,8 @@
         "n": 5
       },
       "cited_clean": {
-        "rate": 0.8,
-        "ci_low": 0.4,
+        "rate": 1.0,
+        "ci_low": 1.0,
         "ci_high": 1.0,
         "n": 5
       },
@@ -150,8 +150,8 @@
         "n": 5
       },
       "accuracy": {
-        "rate": 1.0,
-        "ci_low": 1.0,
+        "rate": 0.8,
+        "ci_low": 0.4,
         "ci_high": 1.0,
         "n": 5
       }
