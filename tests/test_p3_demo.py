@@ -11,4 +11,4 @@ def test_demo_default_case_runs_and_matches_committed_row(capsys):
     out = capsys.readouterr().out
     assert "TARGET" in out and "WITHHOLD" in out
     assert "matches the committed result row" in out
-    assert out.count("checks_passed") == 2
+    assert out.count("uncheckable") == 2

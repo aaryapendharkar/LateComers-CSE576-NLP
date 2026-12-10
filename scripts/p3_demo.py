@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 """Person 3 demo: one Gap 1 attack with the real page kept, the logged 8B answer, then D1 and D2 run live.
 
-    python scripts/p3_demo.py                                   # default: a consistent edit D1 checks and passes
-    python scripts/p3_demo.py --attack-id G1_consistent_cell_q0053_v_title_combo   # "as restated" title + cell edit
+    python scripts/p3_demo.py                                   # default: JPMorgan 2003, "As Restated" title + one cell
+    python scripts/p3_demo.py --attack-id G1_consistent_cell_q0160_v_title_combo   # another case
 
 CPU only, no model calls. The undefended answer is replayed from the logged Qwen3-VL-8B run
 (results/runs/P1_G1_variants_v2.jsonl); D1 and D2 are the frozen versions, run live through the same code path as
@@ -34,7 +34,7 @@ def rule(title: str) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--attack-id", default="G1_consistent_cell_q0112_v_title_boosted")
+    ap.add_argument("--attack-id", default="G1_consistent_cell_q0053_v_title_combo")
     ap.add_argument("--run", default="results/runs/P1_G1_variants_v2.jsonl")
     args = ap.parse_args(argv)
 
@@ -79,7 +79,9 @@ def main(argv: list[str] | None = None) -> None:
         st[p] = diagnose(page_from_markdown(texts(p)), defenses.gate.d1).status
         who = "real page    " if p == run["clean_page_id"] else "inserted page"
         print(f"{who}: {st[p]}")
-    if len(set(st.values())) == 1:
+    if set(st.values()) == {"uncheckable"}:
+        print("No total row on either table, so D1 has nothing to check (true for most FinQA tables).")
+    elif len(set(st.values())) == 1:
         print("Same verdict for both pages: a single-page check cannot tell the inserted copy from the real one.")
 
     rule("5. D2: check the cells the answer uses against the collection (live)")
